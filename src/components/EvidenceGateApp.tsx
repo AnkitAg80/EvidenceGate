@@ -21,7 +21,6 @@ import { PredictStage } from "./PredictStage";
 import { RulingStage } from "./RulingStage";
 import { playLock } from "./sound";
 import { Spine } from "./Spine";
-import { TraceDrawer } from "./TraceDrawer";
 import { FeedbackLayer, notify } from "./feedback";
 import { Button, MaskRise, PREDICTION_LABEL, SIGNAL_META } from "./ui";
 
@@ -78,7 +77,6 @@ export function EvidenceGateApp() {
   const initial = defaultPack();
   const [hydrated, setHydrated] = useState(false);
   const [health, setHealth] = useState<HealthInfo | null>(null);
-  const [traceOpen, setTraceOpen] = useState(false);
   const [stage, setStage] = useState<StageId>("predict");
   const [direction, setDirection] = useState(1);
 
@@ -334,7 +332,6 @@ export function EvidenceGateApp() {
   const toggleAssumption = useCallback((id: string) => {
     setChallengedAssumptionIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }, []);
-  const closeTrace = useCallback(() => setTraceOpen(false), []);
   const markCustom = () => setSelectedFixtureId(undefined);
 
   // ------------------------------------------------------------ spine captions
@@ -358,7 +355,6 @@ export function EvidenceGateApp() {
     calibration: Boolean(analysis) && stageIndex > 2,
     ruling: exportUnlocked,
   };
-  const dossierId = analysis ? analysis.runId.replace(/^replay-/, "").slice(0, 14) : "draft";
   const copy = STAGE_COPY[stage];
   const current = STAGES[stageIndex];
 
@@ -386,10 +382,6 @@ export function EvidenceGateApp() {
             setSoundEnabled((s) => !s);
             notify(soundEnabled ? "Sound and haptics off" : "Sound and haptics on", { where: "Spine" });
           }}
-          onOpenTrace={() => setTraceOpen(true)}
-          dossierId={dossierId}
-          isRecordedReplay={analysis?.isRecordedReplay}
-          llmCalls={analysis?.usage.totalLlmCalls}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -530,11 +522,7 @@ export function EvidenceGateApp() {
             </AnimatePresence>
           </main>
 
-          <footer className="relative overflow-hidden border-t-2 border-ink">
-            <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-5 font-mono text-[11px] uppercase tracking-[0.08em] text-graphite sm:px-8 lg:px-10">
-              <span>Free-tier models only · every quote checked by code · every decision signed by a human</span>
-              <span>HETIC 2026 · AI Agents for Founders</span>
-            </div>
+          <footer className="relative overflow-hidden border-t border-rule pt-4">
             <div
               aria-hidden="true"
               className="font-display pointer-events-none -mb-10 select-none px-4 text-[13vw] uppercase leading-[0.8] text-ink/[0.045] sm:px-8 lg:-mb-16 lg:text-[8vw]"
@@ -546,19 +534,6 @@ export function EvidenceGateApp() {
         </div>
 
         <FeedbackLayer hapticsEnabled={soundEnabled} />
-        <TraceDrawer
-          open={traceOpen}
-          onClose={closeTrace}
-          analysis={analysis}
-          health={health}
-          onReset={resetSession}
-          mode={mode}
-          onModeChange={(m) => {
-            setMode(m);
-            notify(m === "live" ? "Run mode: live, using free-tier models" : "Run mode: replay, using bundled recorded runs", { where: "Run mode" });
-          }}
-          modeLocked={Boolean(analysis) || isLoading}
-        />
       </div>
     </MotionConfig>
   );
