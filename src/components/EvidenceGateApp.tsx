@@ -390,10 +390,12 @@ export function EvidenceGateApp() {
           }}
           onOpenTrace={() => setTraceOpen(true)}
           dossierId={dossierId}
+          isRecordedReplay={analysis?.isRecordedReplay}
+          llmCalls={analysis?.usage.totalLlmCalls}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <main id="stage-content" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1240px] flex-1 overflow-x-hidden px-4 pt-8 pb-16 sm:px-8 lg:px-10 lg:pt-10">
+          <main id="stage-content" tabIndex={-1} className="mx-auto w-full max-w-[1240px] flex-1 overflow-x-clip px-4 pt-6 pb-16 outline-none sm:px-8 lg:px-10 lg:pt-8">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 key={stage}
@@ -407,16 +409,16 @@ export function EvidenceGateApp() {
                 animate="center"
                 exit="exit"
               >
-                <header className="mb-8 grid gap-4 border-b-2 border-ink pb-6 lg:grid-cols-[1fr_auto] lg:items-end">
+                <header className="mb-6 grid gap-4 border-b-2 border-ink pb-4 lg:grid-cols-[1fr_auto] lg:items-end">
                   <div>
                     <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.08em] text-vermilion-ink">
                       {current.index} / {current.label}
                     </p>
-                    <h1 ref={titleRef} tabIndex={-1} className="font-display mt-2 outline-none max-w-5xl text-[44px] uppercase leading-[0.86] sm:text-[56px] xl:text-[64px]">
+                    <h1 ref={titleRef} tabIndex={-1} className="font-display mt-1.5 max-w-5xl text-[42px] uppercase leading-[0.86] outline-none sm:text-[54px] xl:text-[60px]">
                       <MaskRise text={copy.title} />
                     </h1>
                   </div>
-                  <p className="max-w-[42ch] text-[14.5px] leading-relaxed text-ink-soft lg:pb-1 lg:text-right">{copy.sub}</p>
+                  <p className="max-w-[30ch] text-balance text-[14.5px] leading-relaxed text-ink-soft lg:pb-1">{copy.sub}</p>
                 </header>
 
                 {stage === "predict" && (
@@ -450,6 +452,11 @@ export function EvidenceGateApp() {
                     simulateHallucination={simulateHallucination}
                     onSimulateHallucinationChange={setSimulateHallucination}
                     mode={mode}
+                    onModeChange={(m) => {
+                      setMode(m);
+                      notify(m === "live" ? "Run mode: live, using free-tier models" : "Run mode: replay, using bundled recorded runs", { where: "Run mode" });
+                    }}
+                    onRestoreSample={() => selectPack(FIXTURE_PACKS[0])}
                     analysis={analysis}
                     isLoading={isLoading}
                     pipelineStep={pipelineStep}
@@ -477,6 +484,7 @@ export function EvidenceGateApp() {
                 {stage === "calibration" && analysis && (
                   <CalibrationStage
                     analysis={analysis}
+                    quoteOverrides={quoteOverrides}
                     challengedAssumptionIds={challengedAssumptionIds}
                     onToggleAssumption={toggleAssumption}
                     onJumpToQuote={(id) => {
@@ -531,7 +539,7 @@ export function EvidenceGateApp() {
             </div>
             <div
               aria-hidden="true"
-              className="font-display pointer-events-none -mb-6 select-none px-4 text-[18vw] uppercase leading-[0.8] text-ink/[0.06] sm:px-8 lg:-mb-10 lg:text-[12vw]"
+              className="font-display pointer-events-none -mb-10 select-none px-4 text-[13vw] uppercase leading-[0.8] text-ink/[0.045] sm:px-8 lg:-mb-16 lg:text-[8vw]"
               style={{ maskImage: "linear-gradient(to bottom, #000 30%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, #000 30%, transparent)" }}
             >
               Evidence Gate
@@ -540,7 +548,19 @@ export function EvidenceGateApp() {
         </div>
 
         <FeedbackLayer hapticsEnabled={soundEnabled} />
-        <TraceDrawer open={traceOpen} onClose={closeTrace} analysis={analysis} health={health} onReset={resetSession} />
+        <TraceDrawer
+          open={traceOpen}
+          onClose={closeTrace}
+          analysis={analysis}
+          health={health}
+          onReset={resetSession}
+          mode={mode}
+          onModeChange={(m) => {
+            setMode(m);
+            notify(m === "live" ? "Run mode: live, using free-tier models" : "Run mode: replay, using bundled recorded runs", { where: "Run mode" });
+          }}
+          modeLocked={Boolean(analysis) || isLoading}
+        />
       </div>
     </MotionConfig>
   );

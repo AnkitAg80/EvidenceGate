@@ -20,6 +20,8 @@ export interface SpineProps {
   onToggleSound: () => void;
   onOpenTrace: () => void;
   dossierId: string;
+  isRecordedReplay?: boolean;
+  llmCalls?: number;
 }
 
 function Mark() {
@@ -33,7 +35,7 @@ function Mark() {
 
 /** Left editorial spine on desktop, compact ink strip on mobile. */
 export function Spine(props: SpineProps) {
-  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace, dossierId } = props;
+  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace, dossierId, isRecordedReplay, llmCalls } = props;
   const liveReady = Boolean(health?.runtimeProviders?.groqConfigured || health?.runtimeProviders?.openrouterConfigured);
 
   return (
@@ -75,13 +77,13 @@ export function Spine(props: SpineProps) {
                     <span
                       className={cn(
                         "font-display text-[46px] leading-none tnum transition-colors",
-                        active ? "text-yolk" : done[item.id] ? "text-teal" : reachable ? "text-paper/65 group-hover:text-paper/75" : "text-paper/35",
+                        active ? "text-yolk" : done[item.id] ? "text-teal" : reachable ? "text-paper/70 group-hover:text-paper/85" : "text-paper/55",
                       )}
                     >
                       {item.index}
                     </span>
                     <span>
-                      <span className={cn("flex items-center gap-1.5 text-[15px] font-semibold", reachable ? "text-paper" : "text-paper/50")}>
+                      <span className={cn("flex items-center gap-1.5 text-[15px] font-semibold", reachable ? "text-paper" : "text-paper/65")}>
                         {item.label}
                         {!reachable && <Lock className="h-3 w-3" strokeWidth={2} />}
                       </span>
@@ -125,6 +127,10 @@ export function Spine(props: SpineProps) {
                 );
               })}
             </div>
+          </div>
+          <div className="flex items-center justify-between border-t border-paper/15 pt-2.5 font-mono font-mono-narrow text-[11px] uppercase tracking-[0.06em] text-paper/70 tnum">
+            <span>$0.00 · {llmCalls !== undefined ? `${llmCalls} call${llmCalls === 1 ? "" : "s"}` : "2-call max"}</span>
+            {isRecordedReplay && <span className="bg-yolk px-1.5 py-0.5 text-[10.5px] font-bold text-ink">Replay</span>}
           </div>
           <div className="flex gap-2">
             <button
@@ -170,7 +176,7 @@ export function Spine(props: SpineProps) {
                   aria-current={active ? "step" : undefined}
                   className={cn(
                     "relative h-14 px-2.5 font-display text-[22px] tnum",
-                    active ? "text-yolk" : done[item.id] ? "text-teal" : reachable ? "text-paper/70" : "text-paper/35",
+                    active ? "text-yolk" : done[item.id] ? "text-teal" : reachable ? "text-paper/75" : "text-paper/55",
                   )}
                 >
                   {item.index}

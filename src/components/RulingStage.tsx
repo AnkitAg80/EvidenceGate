@@ -102,23 +102,18 @@ export function RulingStage(props: RulingStageProps) {
     was.current = gate.unlocked;
     if (!previous) return; // first render: nothing changed yet
 
+    const typing = document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA";
     if (justUnlocked) {
       playUnlock(soundEnabled);
-      notify("Seal broken: the decision brief is unlocked for export", { tone: "hard", target: "brief-panel", where: "Decision brief" });
+      notify("Seal broken: the decision brief is unlocked for export", { tone: "hard", target: "brief-panel", where: "Decision brief", noScroll: typing });
       return;
     }
     if (justLocked) {
-      notify(`Brief sealed again: ${requirements.find((r) => !r.met)?.text ?? "a condition is missing"}`, { tone: "alert", target: "seal-checklist", where: "Seal checklist" });
+      notify(`Brief sealed again: ${requirements.find((r) => !r.met)?.text ?? "a condition is missing"}`, { tone: "alert", target: "seal-checklist", where: "Seal checklist", noScroll: typing });
       return;
     }
-    const newlyMet = [...met].find((t) => !previous.has(t));
-    const newlyUnmet = [...previous].find((t) => !met.has(t) && requirements.some((r) => r.text === t));
     if (pending) {
       notify(`${pending}. ${done} of ${total} seal conditions met`, { tone: "belief", target: "seal-checklist", where: "Seal checklist", noScroll: true });
-    } else if (newlyMet) {
-      notify(`Seal condition met: ${newlyMet.replace(/\.$/, "")} (${done}/${total})`, { tone: "hard", target: "seal-checklist", where: "Seal checklist", noScroll: true });
-    } else if (newlyUnmet) {
-      notify(`Needed again: ${newlyUnmet.replace(/\.$/, "")}`, { tone: "alert", target: "seal-checklist", where: "Seal checklist", noScroll: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metKey, decision, challengedAssumptionIds.join(","), gate.unlocked, requirements.length]);

@@ -6,10 +6,10 @@ import { playTick } from "./sound";
 import { cn, confidenceLabel, Odometer } from "./ui";
 
 const W = 340;
-const H = 196;
+const H = 166;
 const CX = W / 2;
-const CY = 176;
-const R = 140;
+const CY = 148;
+const R = 118;
 
 function polar(value: number, radius: number) {
   const angle = Math.PI - (value / 100) * Math.PI;
@@ -104,23 +104,23 @@ export function ConfidenceDial({
         {/* halftone fill under the arc */}
         <defs>
           <pattern id="dial-dots" width="6" height="6" patternUnits="userSpaceOnUse">
-            <circle cx="1.5" cy="1.5" r="0.9" fill="#1b2a4e" opacity="0.28" />
+            <circle cx="1.5" cy="1.5" r="0.9" fill="#253122" opacity="0.24" />
           </pattern>
           <clipPath id="dial-wedge">
-            <path d={`M ${CX} ${CY} L ${CX - R + 18} ${CY} A ${R - 18} ${R - 18} 0 0 1 ${CX + R - 18} ${CY} Z`} />
+            <path d={`M ${CX} ${CY} L ${CX - R + 16} ${CY} A ${R - 16} ${R - 16} 0 0 1 ${CX + R - 16} ${CY} Z`} />
           </clipPath>
         </defs>
-        <rect x="0" y="0" width={W} height={H} fill="url(#dial-dots)" clipPath="url(#dial-wedge)" opacity="0.6" />
+        <rect x="0" y="0" width={W} height={H} fill="url(#dial-dots)" clipPath="url(#dial-wedge)" opacity="0.55" />
 
         {/* ticks */}
         {ticks.map((t) => {
           const major = t % 25 === 0;
           const a = polar(t, R + 4);
-          const b = polar(t, R + (major ? 16 : 10));
-          return <line key={t} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#1b2a4e" strokeWidth={major ? 1.4 : 0.8} opacity={major ? 0.85 : 0.4} />;
+          const b = polar(t, R + (major ? 14 : 9));
+          return <line key={t} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#253122" strokeWidth={major ? 1.4 : 0.8} opacity={major ? 0.85 : 0.4} />;
         })}
         {[0, 25, 50, 75, 100].map((t) => {
-          const p = polar(t, R + 28);
+          const p = polar(t, R + 24);
           return (
             <text key={t} x={p.x} y={p.y + 4} textAnchor="middle" className="fill-graphite font-mono" fontSize="10">
               {t}
@@ -128,13 +128,22 @@ export function ConfidenceDial({
           );
         })}
 
-        {/* track + value arc */}
-        <path d={ARC} fill="none" stroke="#1b2a4e" strokeOpacity="0.16" strokeWidth="10" />
+        {/* track + value arc (Surveyor's Riso: ink outline + yolk fill) */}
+        <path d={ARC} fill="none" stroke="#253122" strokeOpacity="0.14" strokeWidth="10" />
         <motion.path
           d={ARC}
           fill="none"
-          stroke="#b8860b"
-          strokeWidth="10"
+          stroke="#253122"
+          strokeWidth="12"
+          initial={false}
+          animate={{ pathLength: Math.max(value / 100, 0.0001) }}
+          transition={needleTransition}
+        />
+        <motion.path
+          d={ARC}
+          fill="none"
+          stroke="#ffdd00"
+          strokeWidth="9"
           initial={false}
           animate={{ pathLength: Math.max(value / 100, 0.0001) }}
           transition={needleTransition}
@@ -147,21 +156,21 @@ export function ConfidenceDial({
           transition={needleTransition}
           style={{ originX: `${CX}px`, originY: `${CY}px`, transformBox: "view-box" }}
         >
-          <line x1={CX} y1={CY} x2={CX} y2={CY - R + 14} stroke="#1b2a4e" strokeWidth="2.2" />
-          <rect x={CX - 5} y={CY - R + 8} width="10" height="10" fill="#9a2a2a" />
+          <line x1={CX} y1={CY} x2={CX} y2={CY - R + 12} stroke="#253122" strokeWidth="2.2" />
+          <rect x={CX - 4.5} y={CY - R + 6} width="9" height="9" fill="#f15a30" />
         </motion.g>
-        <circle cx={CX} cy={CY} r="9" fill="#1b2a4e" />
-        <circle cx={CX} cy={CY} r="3" fill="#f4eee0" />
+        <circle cx={CX} cy={CY} r="8" fill="#253122" />
+        <circle cx={CX} cy={CY} r="3" fill="#ffdd00" />
       </svg>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-9 flex flex-col items-center">
-        <span className="font-display text-[64px] leading-none text-ink">
-          <Odometer value={value} suffix="%" />
-        </span>
-      </div>
-      <div className="mt-1 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
-        <span className="text-graphite">Drag, click or use arrow keys</span>
-        <motion.span key={confidenceLabel(value)} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} className="font-semibold text-gold">
+      <div className="mt-1 flex items-end justify-between gap-3 border-t border-rule pt-2.5">
+        <div>
+          <span className="font-display block text-[46px] leading-[0.85] text-ink">
+            <Odometer value={value} suffix="%" />
+          </span>
+          <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.1em] text-graphite">Drag, click or arrow keys</span>
+        </div>
+        <motion.span key={confidenceLabel(value)} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} className="pb-0.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-yolk-ink">
           {confidenceLabel(value)}
         </motion.span>
       </div>

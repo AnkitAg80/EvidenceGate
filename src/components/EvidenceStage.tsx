@@ -113,22 +113,55 @@ export function EvidenceStage({
   const indexOf = new Map(quotes.map((q, i) => [q.id, i + 1]));
   const tabActive = (kind: string) => filter.kind === kind;
 
-  const selectQuote = (id: string) => {
+  const selectQuote = (id: string, fromReader = false) => {
     onSelectQuote(id);
     playTick(soundEnabled);
+    if (fromReader) {
+      if (filter.kind !== "all" && !visible.some((q) => q.id === id)) {
+        setFilter({ kind: "all" });
+      }
+      window.setTimeout(() => {
+        document.getElementById(`row-${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
+    }
     const q = quotes.find((x) => x.id === id);
     if (q) {
       notify(`Quote №${String(indexOf.get(id) ?? 0).padStart(2, "0")} marked on line ${q.lineNumber} of ${q.excerptId}`, {
         tone: GRADE_META[gradeOf(q)].hard ? "hard" : "neutral",
-        target: "reader",
-        where: "Transcript",
+        target: fromReader ? `row-${id}` : "reader",
+        where: fromReader ? "Ledger" : "Transcript",
+        noScroll: fromReader,
       });
     }
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <Instruments analysis={analysis} gradeOf={gradeOf} filter={filter} onFilter={pick} />
+
+      {analysis.droppedQuotes.length > 0 && filter.kind !== "dropped" && (
+        <div className="grid grid-cols-[12px_1fr_auto] items-center gap-4 border border-vermilion bg-vermilion-soft/80 pr-4">
+          <div className="halftone-vermilion h-full border-r border-vermilion/40" aria-hidden="true" />
+          <div className="min-w-0 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="border border-vermilion bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-vermilion-ink">
+                Verifier caught {analysis.droppedQuotes.length} fabricated quote{analysis.droppedQuotes.length === 1 ? "" : "s"}
+              </span>
+              <span className="truncate text-[13.5px] text-ink-soft line-through decoration-vermilion decoration-2">
+                “{analysis.droppedQuotes[0].claimedQuote}”
+              </span>
+            </div>
+            <p className="mt-1 text-[12.5px] text-ink">{analysis.droppedQuotes[0].dropReason}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => pick({ kind: "dropped" })}
+            className="shrink-0 border border-ink bg-sheet px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-yolk"
+          >
+            Inspect caught →
+          </button>
+        </div>
+      )}
 
       {/* ============================================ SPLIT PANE (viewport fitted) */}
       <div className="grid border border-ink bg-sheet lg:h-[calc(100vh-290px)] lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
@@ -236,7 +269,7 @@ export function EvidenceStage({
         </section>
 
         {/* ---------------- reader */}
-        <Reader analysis={analysis} activeQuoteId={activeQuoteId} onSelectQuote={selectQuote} overrides={overrides} indexOf={indexOf} />
+        <Reader analysis={analysis} activeQuoteId={activeQuoteId} onSelectQuote={(id) => selectQuote(id, true)} overrides={overrides} indexOf={indexOf} />
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-ink pt-5">
@@ -264,7 +297,9 @@ function Instruments({
   const c = analysis.composition;
   const total = Math.max(analysis.verifiedQuotes.length, 1);
   const byGrade = GRADE_ORDER.map((g) => ({ grade: g, n: analysis.verifiedQuotes.filter((q) => gradeOf(q) === g).length })).filter((x) => x.n > 0);
-  const hardPct = Math.round(c.hardEvidenceRatio * 100);
+  const effectiveHardCount = analysis.verifiedQuotes.filter((q) => GRADE_META[gradeOf(q)].hard).length;
+  const effectiveSoftCount = analysis.verifiedQuotes.length - effectiveHardCount;
+  const hardPct = analysis.verifiedQuotes.length ? Math.round((effectiveHardCount / analysis.verifiedQuotes.length) * 100) : 0;
 
   const speakerRows = useMemo(() => {
     const excerptCount = new Map<string, number>();
@@ -284,7 +319,7 @@ function Instruments({
         <div className="flex items-baseline justify-between">
           <Meta className="text-ink">Signal vs noise</Meta>
           <span className="font-mono text-[11px] text-graphite tnum">
-            {c.hardEvidenceCount} hard / {c.softNoiseCount} noise
+            {effectiveHardCount} hard / {effectiveSoftCount} noise
           </span>
         </div>
         <div className="mt-2 flex items-end gap-3">
@@ -378,7 +413,15 @@ function Instruments({
 
       {/* verifier + signal */}
       <>
-        <div className="border-ink p-5 max-sm:border-b sm:border-r">
+        <button
+          type="button"
+          onClick={() => onFilter(filter.kind === "dropped" ? { kind: "all" } : { kind: "dropped" })}
+          className={cn(
+            "border-ink p-5 text-left transition-colors max-sm:border-b sm:border-r",
+            filter.kind === "dropped" ? "bg-vermilion-soft/70" : "hover:bg-paper/70",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vermilion",
+          )}
+        >
           <Meta className="text-ink">Verifier</Meta>
           <div className="mt-1 flex items-center gap-3">
             <span className="font-display text-[48px] leading-none text-vermilion-ink">
@@ -396,7 +439,7 @@ function Instruments({
             )}
           </div>
           <p className="mt-1 text-[12.5px] leading-snug text-graphite">fabricated quote(s) dropped. {c.totalVerifiedQuotes} matched word for word.</p>
-        </div>
+        </button>
         <div className="p-5" style={{ backgroundColor: `${signal.color}1f` }}>
           <Meta className="text-ink">Observed signal</Meta>
           <p className="font-display mt-1 text-[34px] uppercase leading-none" style={{ color: signal.color === "#f15a30" ? "#c23d17" : signal.color }}>
@@ -659,11 +702,19 @@ function Reader({
                     seg.quote ? (
                       <mark
                         key={i}
+                        role="button"
+                        tabIndex={0}
                         data-quote-id={seg.quote.id}
                         onClick={() => onSelectQuote(seg.quote!.id)}
-                        title={`№${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")} · ${GRADE_META[seg.quote.grade].label}`}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onSelectQuote(seg.quote!.id);
+                          }
+                        }}
+                        title={`№${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")} · ${GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].label}`}
                         className={cn(
-                          "mark-span bg-transparent text-ink",
+                          "mark-span cursor-pointer bg-transparent text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion",
                           GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].hard ? "mark-hard is-hard" : "mark-soft",
                           seg.quote.id === activeQuoteId && "mark-active",
                         )}

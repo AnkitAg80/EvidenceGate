@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { AnalyzeResponse, PipelineStepTrace } from "@/lib/types";
+import type { AnalyzeResponse, PipelineStepTrace, RunMode } from "@/lib/types";
 import type { HealthInfo } from "./app-types";
 import { Button, cn, EASE_IN, EASE_OUT, Meta } from "./ui";
 
@@ -20,12 +20,18 @@ export function TraceDrawer({
   analysis,
   health,
   onReset,
+  mode,
+  onModeChange,
+  modeLocked,
 }: {
   open: boolean;
   onClose: () => void;
   analysis: AnalyzeResponse | null;
   health: HealthInfo | null;
   onReset: () => void;
+  mode: RunMode;
+  onModeChange: (mode: RunMode) => void;
+  modeLocked: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -90,6 +96,28 @@ export function TraceDrawer({
             </div>
 
             <div className="scroll-ledger flex-1 overflow-y-auto px-6 py-6">
+              {/* Mobile-accessible run mode control */}
+              <div className="mb-5 flex items-center justify-between border border-ink bg-sheet px-4 py-3 lg:hidden">
+                <Meta className="text-ink">Run mode</Meta>
+                <div role="radiogroup" aria-label="Run mode" className="flex border border-ink">
+                  {(["replay", "live"] as RunMode[]).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="radio"
+                      aria-checked={m === mode}
+                      disabled={modeLocked}
+                      onClick={() => onModeChange(m)}
+                      className={cn(
+                        "h-8 px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed",
+                        m === mode ? "bg-ink text-paper" : "bg-sheet text-graphite hover:text-ink",
+                      )}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {analysis ? (
                 <>
                   <div className="flex flex-wrap items-center gap-2">

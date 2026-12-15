@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import type { AnalyzeResponse } from "@/lib/types";
+import type { QuoteOverride } from "./app-types";
 import { notify } from "./feedback";
 import { playToggle } from "./sound";
 import { Button, cn, EASE_OUT, GRADE_META, MaskRise, Meta, Odometer, PREDICTION_LABEL, SIGNAL_META } from "./ui";
@@ -93,6 +94,7 @@ function CalibrationArc({ belief, evidence }: { belief: number; evidence: number
 // ---------------------------------------------------------------------------
 export function CalibrationStage({
   analysis,
+  quoteOverrides = [],
   challengedAssumptionIds,
   onToggleAssumption,
   onJumpToQuote,
@@ -100,6 +102,7 @@ export function CalibrationStage({
   soundEnabled,
 }: {
   analysis: AnalyzeResponse;
+  quoteOverrides?: QuoteOverride[];
   challengedAssumptionIds: string[];
   onToggleAssumption: (id: string) => void;
   onJumpToQuote: (quoteId: string) => void;
@@ -107,7 +110,9 @@ export function CalibrationStage({
   soundEnabled: boolean;
 }) {
   const cal = analysis.calibration;
-  const hardPct = Math.round(analysis.composition.hardEvidenceRatio * 100);
+  const overrideMap = new Map(quoteOverrides.map((o) => [o.quoteId, o]));
+  const effectiveHardCount = analysis.verifiedQuotes.filter((q) => GRADE_META[overrideMap.get(q.id)?.newGrade ?? q.grade].hard).length;
+  const hardPct = analysis.verifiedQuotes.length ? Math.round((effectiveHardCount / analysis.verifiedQuotes.length) * 100) : 0;
   const gap = cal.lockedConfidence - hardPct;
   const signal = SIGNAL_META[cal.evidenceSignal];
   const da = analysis.devilsAdvocate;
@@ -216,6 +221,7 @@ export function CalibrationStage({
                   index={i}
                   assumption={a}
                   analysis={analysis}
+                  overrideMap={overrideMap}
                   indexOf={indexOf}
                   checked={challengedAssumptionIds.includes(a.id)}
                   onToggle={() => {
@@ -275,6 +281,7 @@ function Exhibit({
   index,
   assumption,
   analysis,
+  overrideMap,
   indexOf,
   checked,
   onToggle,
@@ -284,6 +291,7 @@ function Exhibit({
   index: number;
   assumption: AnalyzeResponse["devilsAdvocate"]["challengedAssumptions"][number];
   analysis: AnalyzeResponse;
+  overrideMap: Map<string, QuoteOverride>;
   indexOf: Map<string, number>;
   checked: boolean;
   onToggle: () => void;
@@ -357,7 +365,8 @@ function Exhibit({
             <div className="mt-3 border-l-4 border-yolk bg-sheet px-3 py-2">
               <p className="text-[13px] leading-relaxed">“{quote.quote}”</p>
               <p className="mt-1 font-mono text-[11px] uppercase text-graphite">
-                {quote.participantId} · {quote.excerptId} L{quote.lineNumber} · {GRADE_META[quote.grade].label}
+                {quote.participantId} · {quote.excerptId} L{quote.lineNumber} · {GRADE_META[overrideMap.get(quote.id)?.newGrade ?? quote.grade].label}
+                {overrideMap.has(quote.id) ? " (edited)" : ""}
               </p>
               <button type="button" onClick={() => onJumpToQuote(quote.id)} className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink underline-offset-4 hover:underline">
                 Open in transcript <ArrowUpRight className="h-3 w-3" />

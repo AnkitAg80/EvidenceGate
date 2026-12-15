@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Loader2, Lock, Plus, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { redactTextPII } from "@/lib/pii";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { redactExcerptsPII } from "@/lib/pii";
 import type { AnalyzeResponse, FixturePack, InterviewExcerpt, PreCommitmentPrediction, RunMode } from "@/lib/types";
 import { ConfidenceDial } from "./ConfidenceDial";
 import { notify } from "./feedback";
@@ -37,6 +37,8 @@ export interface PredictStageProps {
   simulateHallucination: boolean;
   onSimulateHallucinationChange: (value: boolean) => void;
   mode: RunMode;
+  onModeChange: (mode: RunMode) => void;
+  onRestoreSample: () => void;
   analysis: AnalyzeResponse | null;
   isLoading: boolean;
   pipelineStep: number;
@@ -67,6 +69,7 @@ export function PredictStage(props: PredictStageProps) {
   } = props;
   const locked = Boolean(analysis);
   const [showKill, setShowKill] = useState(Boolean(whatWouldProveMeWrong));
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const speakers = useMemo(() => {
     const counts = new Map<string, number>();
@@ -75,6 +78,10 @@ export function PredictStage(props: PredictStageProps) {
   }, [excerpts]);
 
   const active = excerpts[Math.min(activeExcerptIndex, excerpts.length - 1)];
+
+  useEffect(() => {
+    if (textareaRef.current) textareaRef.current.scrollTop = 0;
+  }, [active?.id]);
 
   const updateExcerpt = (patch: Partial<InterviewExcerpt>) => {
     onExcerptsChange(
@@ -108,11 +115,7 @@ export function PredictStage(props: PredictStageProps) {
     notify(`Removed excerpt E${String(activeExcerptIndex + 1).padStart(2, "0")}`, { tone: "alert", target: "excerpt-editor", where: "Testimony" });
   };
 
-  const pii = useMemo(() => {
-    const summary = { redactedCount: 0, categories: [] as string[] };
-    if (active) redactTextPII(active.text, summary);
-    return summary;
-  }, [active]);
+  const pii = useMemo(() => redactExcerptsPII(excerpts).summary, [excerpts]);
 
   const maxCount = Math.max(...speakers.map(([, c]) => c), 1);
 
@@ -140,16 +143,18 @@ export function PredictStage(props: PredictStageProps) {
                   playTick(soundEnabled);
                 }}
                 className={cn(
-                  "relative px-3 py-4 text-left transition-colors sm:px-4",
+                  "relative flex flex-col justify-between px-3 py-3.5 text-left transition-colors sm:px-4",
                   i > 0 && "border-l border-rule",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vermilion disabled:cursor-not-allowed",
                   selected ? "text-paper" : "text-ink hover:bg-vellum/70",
                 )}
               >
                 {selected && <motion.span layoutId="pack-block" transition={SPRING} className="absolute inset-0 bg-ink" />}
-                <span className={cn("relative block font-mono text-[11.5px] tnum", selected ? "text-yolk" : "text-graphite")}>{String.fromCharCode(65 + i)}</span>
-                <span className="font-display relative mt-1 block text-[22px] uppercase leading-[0.95] sm:text-[26px]">{pack.title}</span>
-                <span className={cn("relative mt-2 block truncate text-[12.5px]", selected ? "text-paper/70" : "text-graphite")}>{pack.badge}</span>
+                <div>
+                  <span className={cn("relative block font-mono text-[11.5px] tnum", selected ? "text-yolk" : "text-graphite")}>{String.fromCharCode(65 + i)}</span>
+                  <span className="font-display relative mt-1 block min-h-[2.05em] text-[22px] uppercase leading-[0.95] sm:text-[25px]">{pack.title}</span>
+                </div>
+                <span className={cn("relative mt-2 block line-clamp-2 text-[12px] leading-snug", selected ? "text-paper/75" : "text-graphite")}>{pack.badge}</span>
               </button>
             );
           })}
@@ -235,18 +240,24 @@ export function PredictStage(props: PredictStageProps) {
                 title={count > 1 ? `${pid} speaks in ${count} excerpts` : pid}
                 className={cn(
                   "relative flex min-w-[52px] basis-0 items-center justify-between px-2 font-mono text-[11.5px] font-semibold transition-colors",
-                  count > 1 ? "bg-vermilion-chip text-ink" : "bg-vellum text-ink-soft hover:bg-fog-soft",
-                  active?.participantId === pid && "outline outline-2 outline-offset-1 outline-ink",
+                  active?.participantId === pid
+                    ? "bg-ink text-paper"
+                    : count > 1
+                      ? "border border-vermilion/50 bg-vermilion-soft text-vermilion-ink hover:bg-vermilion-chip/60"
+                      : "bg-vellum text-ink-soft hover:bg-fog-soft",
                 )}
               >
                 <span>{pid}</span>
-                {count > 1 && <span className="tnum">×{count}</span>}
-                <span className="absolute inset-x-0 bottom-0 h-[3px] bg-ink/70" style={{ width: `${(count / maxCount) * 100}%` }} />
+                {count > 1 && <span className={cn("tnum", active?.participantId === pid && "text-yolk")}>×{count}</span>}
+                <span
+                  className={cn("absolute bottom-0 left-0 h-[3px]", active?.participantId === pid ? "bg-yolk" : count > 1 ? "bg-vermilion" : "bg-ink/70")}
+                  style={{ width: `${(count / maxCount) * 100}%` }}
+                />
               </button>
             ))}
           </div>
 
-          <div className="mt-4 flex items-center overflow-x-auto border-y border-rule scroll-ledger" role="tablist" aria-label="Excerpts">
+          <div className="mt-4 flex items-center overflow-x-auto overflow-y-hidden border-y border-rule scroll-ledger" role="tablist" aria-label="Excerpts">
             {excerpts.map((excerpt, index) => {
               const selected = index === activeExcerptIndex;
               return (
@@ -262,7 +273,7 @@ export function PredictStage(props: PredictStageProps) {
                   )}
                 >
                   E{String(index + 1).padStart(2, "0")} · {excerpt.participantId}
-                  {selected && <motion.span layoutId="excerpt-rule" transition={SPRING} className="absolute inset-x-0 -bottom-px h-[2px] bg-vermilion" />}
+                  {selected && <motion.span layoutId="excerpt-rule" transition={SPRING} className="absolute inset-x-0 bottom-0 h-[2px] bg-vermilion" />}
                 </button>
               );
             })}
@@ -318,13 +329,14 @@ export function PredictStage(props: PredictStageProps) {
                     {active.participantLabel}
                   </FieldLabel>
                   <textarea
+                    ref={textareaRef}
                     id="excerpt-text"
                     rows={8}
                     disabled={locked}
                     value={active.text}
                     placeholder="Paste one interview excerpt. One speaker turn per line works best."
                     onChange={(e) => updateExcerpt({ text: e.target.value })}
-                    className={cn(inputClass, "scroll-ledger resize-y font-mono text-[12.5px] leading-6")}
+                    className={cn(inputClass, "scroll-ledger resize-y font-mono text-[12.5px] leading-relaxed")}
                   />
                 </div>
                 {!locked && excerpts.length > 1 && (
@@ -359,6 +371,8 @@ function BeliefPlate({
   onSimulateHallucinationChange,
   analysis,
   mode,
+  onModeChange,
+  onRestoreSample,
   isLoading,
   pipelineStep,
   errorMessage,
@@ -374,7 +388,7 @@ function BeliefPlate({
 
   return (
     <div id="belief-plate" className="relative border border-ink bg-sheet">
-      <div className="flex items-center justify-between border-b border-ink px-5 py-3">
+      <div className="flex items-center justify-between border-b border-ink px-5 py-2.5">
         <Meta className="text-ink">Pre-commitment</Meta>
         <AnimatePresence>
           {locked && (
@@ -390,13 +404,13 @@ function BeliefPlate({
         </AnimatePresence>
       </div>
 
-      <div className="px-5 pt-5 sm:px-6">
-        <h2 className="font-display text-[34px] uppercase leading-[0.9]">
+      <div className="px-5 pt-4 sm:px-6">
+        <h2 className="font-display text-[30px] uppercase leading-[0.9]">
           Before you read a word,
           <span className="font-display-light block normal-case text-vermilion-ink">what do you believe?</span>
         </h2>
 
-        <div role="radiogroup" aria-label="Predicted outcome" className="mt-5 grid grid-cols-3 border border-ink">
+        <div role="radiogroup" aria-label="Predicted outcome" className="mt-3.5 grid grid-cols-3 border border-ink">
           {VERDICTS.map(({ id, sign }, i) => {
             const selected = shownPrediction === id;
             return (
@@ -412,26 +426,26 @@ function BeliefPlate({
                   playTick(soundEnabled);
                 }}
                 className={cn(
-                  "relative flex flex-col items-start gap-1 px-3 py-3 text-left disabled:cursor-not-allowed",
+                  "relative flex flex-col items-start gap-0.5 px-3 py-2.5 text-left disabled:cursor-not-allowed",
                   i > 0 && "border-l border-ink",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vermilion",
                 )}
               >
                 {selected && <motion.span layoutId="verdict-fill" transition={SPRING} className="absolute inset-0 bg-yolk" />}
-                <span className="relative font-mono text-[22px] font-semibold leading-none">{sign}</span>
-                <span className="relative text-[13.5px] font-semibold">{PREDICTION_LABEL[id]}</span>
+                <span className="relative font-mono text-[20px] font-semibold leading-none">{sign}</span>
+                <span className="relative text-[13px] font-semibold">{PREDICTION_LABEL[id]}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-5">
+        <div className="mt-3">
           <ConfidenceDial value={shownConfidence} onChange={onConfidenceChange} disabled={locked || isLoading} soundEnabled={soundEnabled} />
         </div>
       </div>
 
       {!locked && (
-        <div className="mt-4 border-t border-rule px-5 py-4 sm:px-6">
+        <div className="mt-3 border-t border-rule px-5 py-3 sm:px-6">
           <Toggle
             checked={simulateHallucination}
             onChange={(next) => {
@@ -445,7 +459,7 @@ function BeliefPlate({
         </div>
       )}
 
-      <div className="border-t border-ink p-5 sm:p-6">
+      <div className="border-t border-ink p-4 sm:px-6 sm:py-4">
         <AnimatePresence mode="wait" initial={false}>
           {isLoading ? (
             <motion.div key="progress" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -466,7 +480,18 @@ function BeliefPlate({
                 <Lock className="h-4 w-4" strokeWidth={2.2} /> Lock belief & run audit
               </Button>
               {replayNeedsPack && (
-                <p className="mt-2 text-center text-[13px] text-vermilion-ink">Replay only works with an unedited sample pack. Pick one or switch to Live.</p>
+                <div className="mt-2.5 border border-vermilion/40 bg-vermilion-soft px-3 py-2 text-center text-[12.5px] text-ink">
+                  <p>Replay uses bundled packs. Run your edits with free Live AI or restore a sample:</p>
+                  <div className="mt-2 flex items-center justify-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
+                    <button type="button" onClick={() => onModeChange("live")} className="underline decoration-ink underline-offset-4 hover:text-vermilion-ink">
+                      Switch to Live
+                    </button>
+                    <span className="text-graphite">·</span>
+                    <button type="button" onClick={onRestoreSample} className="underline decoration-ink underline-offset-4 hover:text-vermilion-ink">
+                      Restore sample
+                    </button>
+                  </div>
+                </div>
               )}
             </motion.div>
           )}

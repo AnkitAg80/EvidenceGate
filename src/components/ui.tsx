@@ -130,8 +130,8 @@ export function Toggle({
         <span className="block text-[13px] font-semibold">{label}</span>
         {description && <span className="mt-0.5 block text-[13px] leading-snug text-graphite">{description}</span>}
       </span>
-      <span className={cn("relative flex h-6 w-12 shrink-0 items-center border p-[3px] transition-colors", checked ? "border-ink bg-vermilion" : "border-rule-strong bg-sheet")}>
-        <motion.span layout transition={SPRING} className={cn("h-4 w-4", checked ? "ml-auto bg-sheet" : "bg-ink")} />
+      <span className={cn("relative flex h-6 w-12 shrink-0 items-center border p-[3px] transition-colors", checked ? "border-ink bg-ink" : "border-rule-strong bg-sheet")}>
+        <motion.span layout transition={SPRING} className={cn("h-4 w-4", checked ? "ml-auto bg-paper" : "bg-ink")} />
       </span>
     </button>
   );
