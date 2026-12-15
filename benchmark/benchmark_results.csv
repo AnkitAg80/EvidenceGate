@@ -1,0 +1,1 @@
+run_id,date,tester_id,group,run_order,pack,arm,blind_file_id,start_time,end_time,minutes,recall_lenient,recall_strict,planted_signals_total,caught_duplicate_speaker_S11,caught_contradiction_S12,false_validations,fabricated_citations,decision,decision_score,falsification_score,tool_mode,fallback_or_rate_limit,scorer_id,notes

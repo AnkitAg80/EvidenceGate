@@ -1,0 +1,1316 @@
+{
+  "clinic-auto-reports": {
+    "runId": "replay-clinic-auto-reports-v1",
+    "mode": "replay",
+    "isRecordedReplay": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "hypothesis": "Independent dental and physio clinics will pay $199/month for automated weekly KPI email reports.",
+    "targetSegment": "Independent dental and physiotherapy clinics with 5-15 staff",
+    "piiRedactionSummary": {
+      "redactedCount": 0,
+      "categories": []
+    },
+    "excerpts": [
+      {
+        "id": "INT-01",
+        "participantId": "P1",
+        "participantLabel": "P1 · Practice Manager, dental clinic (Synthetic)",
+        "role": "Practice Manager",
+        "companySize": "9 staff",
+        "text": "Interviewer: Thanks for making time. How do you look at clinic performance today?\nP1: I mean, we're busy, so it's mostly gut feel to be honest.\nInterviewer: We're exploring a weekly email that summarises your clinic's key numbers.\nP1: Oh, I love this idea, honestly. A weekly email with all our numbers would be amazing.\nInterviewer: When did you last pull a number like chair utilisation or no-show rate?\nP1: Maybe at the end of the quarter, the owner asked for it once.\nP1: But if it landed in my inbox every Monday, I would totally read it.\nP1: And $199 a month sounds super reasonable for something this useful."
+      },
+      {
+        "id": "INT-02",
+        "participantId": "P2",
+        "participantLabel": "P2 · Owner, physiotherapy clinic (Synthetic)",
+        "role": "Clinic Owner",
+        "companySize": "5 staff",
+        "text": "Interviewer: How do you keep track of how the clinic is doing?\nP2: I check the booking calendar most mornings, that's about it.\nInterviewer: Have you ever paid for a reporting or dashboard tool?\nP2: No. I've never really felt the need.\nP2: It's a nice idea, I think a lot of clinics would like it.\nP2: For me personally, reports are a nice-to-have, not a must-have.\nInterviewer: What would make you switch or add a tool?\nP2: Anything that gets us paid faster by the insurers. That's where the stress is."
+      },
+      {
+        "id": "INT-03",
+        "participantId": "P3",
+        "participantLabel": "P3 · Office Manager, dental group (Synthetic)",
+        "role": "Office Manager",
+        "companySize": "14 staff",
+        "text": "Interviewer: Tell me about the last time admin work ate your week.\nP3: Every Monday I export the insurance remittance file and match it line by line against the bank deposits in a spreadsheet.\nP3: It takes me about four hours, every single week.\nInterviewer: What happens when a line doesn't match?\nP3: I flag it in yellow and call the insurer on Thursday, when the queue is shorter.\nInterviewer: How do you feel about weekly KPI reports?\nP3: Sure, numbers are nice. But nobody here is asking me for charts."
+      },
+      {
+        "id": "INT-04",
+        "participantId": "P1",
+        "participantLabel": "P1 · Practice Manager, dental clinic (Synthetic)",
+        "role": "Practice Manager",
+        "companySize": "9 staff",
+        "text": "Interviewer: Thanks for the follow-up call. Did you share the mock report with the owner?\nP1: Not yet, but I'm sure he'll love it. It looks really professional.\nP1: Honestly, every clinic should have this.\nInterviewer: If we started a paid pilot next week, who would approve the spend?\nP1: That would be the owner. I'd have to ask him, he decides on software.\nP1: I would definitely push for it though, I think we'd use it all the time."
+      },
+      {
+        "id": "INT-05",
+        "participantId": "P4",
+        "participantLabel": "P4 · Clinic Lead, sports physio (Synthetic)",
+        "role": "Clinic Lead",
+        "companySize": "7 staff",
+        "text": "Interviewer: What's the most annoying recurring task in your clinic?\nP4: Chasing insurer payments, by far. Reports are fine.\nInterviewer: Here's the demo email we mocked up.\nP4: The demo email you showed looks great, really clean design.\nP4: I could see us paying for it at some point, maybe next year.\nInterviewer: Have you looked for anything that helps with insurer payments?\nP4: Not really, I assumed it's just part of the job."
+      },
+      {
+        "id": "INT-06",
+        "participantId": "P3",
+        "participantLabel": "P3 · Office Manager, dental group (Synthetic)",
+        "role": "Office Manager",
+        "companySize": "14 staff",
+        "text": "Interviewer: Quick follow-up. Has your clinic ever used an automated KPI email?\nP3: We had one from our previous practice software vendor for about a year.\nP3: After the first three weeks nobody opened them. I set up a filter to archive them.\nInterviewer: What would you have wanted instead?\nP3: If you could make the insurance payments reconcile themselves with one click, I'd pay for that tomorrow."
+      }
+    ],
+    "verifiedQuotes": [
+      {
+        "id": "CL-Q01",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "Oh, I love this idea, honestly. A weekly email with all our numbers would be amazing.",
+        "lineNumber": 4,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Polite enthusiasm about the concept; describes no past action or spend.",
+        "verified": true,
+        "startOffset": 235,
+        "endOffset": 320,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q02",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "But if it landed in my inbox every Monday, I would totally read it.",
+        "lineNumber": 7,
+        "grade": "hypothetical",
+        "stance": "supports",
+        "reason": "Speculative future behaviour ('would totally'); P1 admits pulling numbers only once a quarter.",
+        "verified": true,
+        "startOffset": 476,
+        "endOffset": 543,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q03",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "And $199 a month sounds super reasonable for something this useful.",
+        "lineNumber": 8,
+        "grade": "opinion",
+        "stance": "supports",
+        "reason": "Price opinion from someone who later says they cannot approve software spend.",
+        "verified": true,
+        "startOffset": 548,
+        "endOffset": 615,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q04",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "It's a nice idea, I think a lot of clinics would like it.",
+        "lineNumber": 5,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Praise projected onto other clinics; P2 distances themselves from it.",
+        "verified": true,
+        "startOffset": 240,
+        "endOffset": 297,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q05",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "For me personally, reports are a nice-to-have, not a must-have.",
+        "lineNumber": 6,
+        "grade": "opinion",
+        "stance": "contradicts",
+        "reason": "The clinic owner (a buyer) explicitly ranks reports as non-essential.",
+        "verified": true,
+        "startOffset": 302,
+        "endOffset": 365,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q06",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "Anything that gets us paid faster by the insurers. That's where the stress is.",
+        "lineNumber": 8,
+        "grade": "opinion",
+        "stance": "contradicts",
+        "reason": "Points the pain at insurer payments, not KPI reporting.",
+        "verified": true,
+        "startOffset": 425,
+        "endOffset": 503,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q07",
+        "excerptId": "INT-03",
+        "participantId": "P3",
+        "quote": "Every Monday I export the insurance remittance file and match it line by line against the bank deposits in a spreadsheet.",
+        "lineNumber": 2,
+        "grade": "workaround",
+        "stance": "contradicts",
+        "reason": "Hard evidence of a painful recurring manual process, but for billing reconciliation, not KPI reporting.",
+        "verified": true,
+        "startOffset": 71,
+        "endOffset": 192,
+        "isHardEvidence": true
+      },
+      {
+        "id": "CL-Q08",
+        "excerptId": "INT-04",
+        "participantId": "P1",
+        "quote": "Not yet, but I'm sure he'll love it. It looks really professional.",
+        "lineNumber": 2,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "P1 did not share the mock with the decision-maker; predicts someone else's reaction.",
+        "verified": true,
+        "startOffset": 94,
+        "endOffset": 160,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q09",
+        "excerptId": "INT-04",
+        "participantId": "P1",
+        "quote": "Honestly, every clinic should have this.",
+        "lineNumber": 3,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Generic praise with no personal commitment.",
+        "verified": true,
+        "startOffset": 165,
+        "endOffset": 205,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q10",
+        "excerptId": "INT-04",
+        "participantId": "P1",
+        "quote": "That would be the owner. I'd have to ask him, he decides on software.",
+        "lineNumber": 5,
+        "grade": "opinion",
+        "stance": "neutral",
+        "reason": "Reveals P1 has no budget authority; useful context, not evidence for or against demand.",
+        "verified": true,
+        "startOffset": 290,
+        "endOffset": 359,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q11",
+        "excerptId": "INT-04",
+        "participantId": "P1",
+        "quote": "I would definitely push for it though, I think we'd use it all the time.",
+        "lineNumber": 6,
+        "grade": "hypothetical",
+        "stance": "supports",
+        "reason": "Future intention ('would definitely'); no pilot, date or money offered.",
+        "verified": true,
+        "startOffset": 364,
+        "endOffset": 436,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q12",
+        "excerptId": "INT-05",
+        "participantId": "P4",
+        "quote": "Chasing insurer payments, by far. Reports are fine.",
+        "lineNumber": 2,
+        "grade": "opinion",
+        "stance": "contradicts",
+        "reason": "Second independent participant naming insurer payments as the top recurring pain.",
+        "verified": true,
+        "startOffset": 73,
+        "endOffset": 124,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q13",
+        "excerptId": "INT-05",
+        "participantId": "P4",
+        "quote": "The demo email you showed looks great, really clean design.",
+        "lineNumber": 4,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Praise for visual design, not for value delivered.",
+        "verified": true,
+        "startOffset": 178,
+        "endOffset": 237,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q14",
+        "excerptId": "INT-05",
+        "participantId": "P4",
+        "quote": "I could see us paying for it at some point, maybe next year.",
+        "lineNumber": 5,
+        "grade": "hypothetical",
+        "stance": "supports",
+        "reason": "Vague, distant purchase intention with no trigger or budget.",
+        "verified": true,
+        "startOffset": 242,
+        "endOffset": 302,
+        "isHardEvidence": false
+      },
+      {
+        "id": "CL-Q15",
+        "excerptId": "INT-06",
+        "participantId": "P3",
+        "quote": "After the first three weeks nobody opened them. I set up a filter to archive them.",
+        "lineNumber": 3,
+        "grade": "past_behaviour",
+        "stance": "contradicts",
+        "reason": "Concrete past behaviour: this clinic already received automated KPI emails and actively archived them.",
+        "verified": true,
+        "startOffset": 160,
+        "endOffset": 242,
+        "isHardEvidence": true
+      },
+      {
+        "id": "CL-Q16",
+        "excerptId": "INT-06",
+        "participantId": "P3",
+        "quote": "If you could make the insurance payments reconcile themselves with one click, I'd pay for that tomorrow.",
+        "lineNumber": 5,
+        "grade": "hypothetical",
+        "stance": "contradicts",
+        "reason": "Hypothetical, but it points away from KPI emails toward billing reconciliation; matches P3's real workaround.",
+        "verified": true,
+        "startOffset": 296,
+        "endOffset": 400,
+        "isHardEvidence": false
+      }
+    ],
+    "droppedQuotes": [
+      {
+        "id": "CL-D01",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "claimedQuote": "We'd sign up today at $199 a month if it saved me an hour.",
+        "claimedGrade": "commitment",
+        "dropReason": "Exact or normalized substring not found in INT-02. P2 never mentions price, signing up or time saved. This fabricated 'commitment' was removed before grading and is excluded from every count."
+      }
+    ],
+    "contradictions": [
+      {
+        "id": "CL-C01",
+        "topic": "Do clinic staff actually read weekly KPI emails?",
+        "quoteIdA": "CL-Q02",
+        "quoteIdB": "CL-Q15",
+        "summary": "P1 says they 'would totally read' a Monday KPI email (hypothetical), while P3's clinic already had automated KPI emails and archived them after three weeks (past behaviour). Past behaviour outranks stated intention."
+      },
+      {
+        "id": "CL-C02",
+        "topic": "Where is the real recurring pain?",
+        "quoteIdA": "CL-Q03",
+        "quoteIdB": "CL-Q07",
+        "summary": "P1 calls $199/month 'super reasonable' for reports, but the only hard workaround in the sample is 4 hours a week of insurance-remittance reconciliation (P3), echoed as the top pain by P2 and P4."
+      }
+    ],
+    "composition": {
+      "totalExcerpts": 6,
+      "uniqueParticipants": 4,
+      "duplicateParticipantsDetected": [
+        {
+          "participantId": "P1",
+          "participantLabel": "P1 · Practice Manager, dental clinic (Synthetic)",
+          "excerptCount": 2,
+          "quoteCount": 7
+        },
+        {
+          "participantId": "P3",
+          "participantLabel": "P3 · Office Manager, dental group (Synthetic)",
+          "excerptCount": 2,
+          "quoteCount": 3
+        }
+      ],
+      "totalVerifiedQuotes": 16,
+      "hardEvidenceCount": 2,
+      "softNoiseCount": 14,
+      "hardEvidenceRatio": 0.12,
+      "complimentCount": 5,
+      "hypotheticalCount": 4,
+      "contradictionCount": 6,
+      "supportingUniqueParticipants": 3,
+      "hardSupportingUniqueParticipants": 0,
+      "droppedQuoteCount": 1
+    },
+    "devilsAdvocate": {
+      "competingExplanation": "Interviewees were being polite to a founder showing them a nicely designed mock. The 'demand' is social desirability, concentrated in one enthusiastic practice manager (P1) who cannot approve spend. The clinics' actual willingness to pay sits in insurance billing reconciliation, a different product.",
+      "strongestCounterCase": "Not one supporting quote is hard evidence. The only past behaviour about KPI emails (P3, INT-06) shows a clinic that had them and archived them within three weeks. The only real workaround (P3, INT-03) is a 4-hour weekly remittance reconciliation, and two more participants (P2, P4) independently name insurer payments as their top stress. If you build KPI emails, you are building the thing clinics already ignore.",
+      "challengedAssumptions": [
+        {
+          "id": "A-1",
+          "assumption": "Clinic staff will read a weekly KPI email.",
+          "whyFragile": "The only behavioural data point says the opposite: KPI emails were archived after three weeks.",
+          "citedQuoteIds": [
+            "CL-Q02",
+            "CL-Q15"
+          ]
+        },
+        {
+          "id": "A-2",
+          "assumption": "The people praising the product can buy it.",
+          "whyFragile": "P1 produced 6 of the 9 supporting quotes but says the owner decides on software and hasn't shown him the mock.",
+          "citedQuoteIds": [
+            "CL-Q08",
+            "CL-Q10",
+            "CL-Q11"
+          ]
+        },
+        {
+          "id": "A-3",
+          "assumption": "Reporting is the clinics' most valuable problem to solve.",
+          "whyFragile": "Three of four participants point to insurer payments; one spends 4 hours a week on it in a spreadsheet.",
+          "citedQuoteIds": [
+            "CL-Q06",
+            "CL-Q07",
+            "CL-Q12"
+          ]
+        }
+      ],
+      "disconfirmingExperiment": {
+        "title": "Two-offer smoke test to clinic owners",
+        "action": "Email 20 clinic owners (not managers) two one-line offers with a 'Book a 15-min setup call' link each: (A) weekly KPI email for $199/month, (B) 1-click insurance remittance reconciliation for $199/month. Track booked calls per offer for 5 business days.",
+        "passThreshold": "Offer A gets at least 3 booked calls from owners AND at least as many as offer B. Otherwise park KPI emails and test B.",
+        "estimatedEffort": "3 hours, $0"
+      },
+      "status": "completed",
+      "note": "Recorded replay: curated reference output for the bundled synthetic pack. No LLM call was made."
+    },
+    "calibration": {
+      "lockedPrediction": "survived",
+      "lockedConfidence": 80,
+      "evidenceSignal": "contradicted",
+      "calibrationHeadline": "You locked 80% that the hypothesis survived. All 9 supporting quotes are soft noise (5 compliments, 3 hypotheticals, 1 opinion), 6 of them from P1 alone, and the only 2 hard-evidence quotes contradict it.",
+      "warnings": [
+        "P1 appears in 2 excerpts and contributes 7 quotes: 6 excerpts represent only 4 people.",
+        "P3 appears in 2 excerpts and contributes 3 quotes: 6 excerpts represent only 4 people.",
+        "5 compliments and 4 hypotheticals make up 9 of 16 verified quotes.",
+        "2 hard-evidence quote(s) contradict the hypothesis.",
+        "Your locked prediction ('survived') disagrees with the verified evidence."
+      ],
+      "requiresOverrideJustification": true
+    },
+    "trace": [
+      {
+        "step": "pii_redact",
+        "label": "Deterministic PII redaction",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "regex-redactor",
+        "durationMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Synthetic pack: no emails, phone numbers or personal names in excerpt text; 0 redactions."
+      },
+      {
+        "step": "extract_and_grade",
+        "label": "Extract quotes + 6-class Mom-Test grading",
+        "status": "ok",
+        "provider": "fixture-replay",
+        "modelId": "curated-reference-output",
+        "durationMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Replay: hand-curated reference extraction authored offline for this synthetic pack, in the same schema the live openai/gpt-oss-20b call returns. Includes 1 fabricated quote on purpose to demonstrate the verifier. No LLM call was made."
+      },
+      {
+        "step": "verify_citations",
+        "label": "Deterministic citation verifier",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "exact-substring-verifier",
+        "durationMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "16 quotes verified verbatim with offsets; 1 fabricated quote dropped (red)."
+      },
+      {
+        "step": "count_participants",
+        "label": "Unique-participant & duplicate-speaker count",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "participant-counter",
+        "durationMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "6 excerpts, 4 unique participants, 2 duplicate speaker(s)."
+      },
+      {
+        "step": "devils_advocate",
+        "label": "Cross-model devil's advocate",
+        "status": "ok",
+        "provider": "fixture-replay",
+        "modelId": "curated-reference-output",
+        "durationMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Replay: hand-curated reference counter-case in the same schema the live openai/gpt-oss-120b call returns. No LLM call was made."
+      }
+    ],
+    "usage": {
+      "totalLlmCalls": 0,
+      "totalInputTokens": 0,
+      "totalOutputTokens": 0,
+      "estimatedCostUsd": 0
+    },
+    "warnings": [
+      "Recorded replay: this result was not produced by a live model run. Switch to Live mode with a free Groq key to analyze your own excerpts.",
+      "All participants, clinics and companies in this pack are synthetic.",
+      "Weak hard evidence: choosing 'Proceed with rationale' will require a written override justification."
+    ]
+  },
+  "freelance-tax-copilot": {
+    "runId": "replay-freelance-tax-copilot-v1",
+    "mode": "replay",
+    "isRecordedReplay": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "hypothesis": "US freelance designers and developers will pay $24/month for a copilot that automatically sets aside quarterly estimated taxes from every incoming client payment.",
+    "targetSegment": "US solo freelancers (designers and developers) with irregular 1099 income",
+    "piiRedactionSummary": {
+      "redactedCount": 0,
+      "categories": []
+    },
+    "excerpts": [
+      {
+        "id": "INT-01",
+        "participantId": "P1",
+        "participantLabel": "P1 · Full-time freelance product designer (Synthetic)",
+        "role": "Freelance Product Designer",
+        "companySize": "Solo",
+        "text": "Interviewer: Tell me about the last tax season.\nP1: Last April I paid a $410 underpayment penalty because I skipped two quarterly payments.\nP1: I just didn't have the cash sitting there when the deadline hit.\nInterviewer: What did you change afterwards?\nP1: Honestly, nothing yet. I keep meaning to.\nP1: This is a really smart idea, by the way."
+      },
+      {
+        "id": "INT-02",
+        "participantId": "P2",
+        "participantLabel": "P2 · Full-time freelance web developer (Synthetic)",
+        "role": "Freelance Web Developer",
+        "companySize": "Solo",
+        "text": "Interviewer: How do you handle estimated taxes today?\nP2: Every time a client pays, I open my spreadsheet and manually move 30% into a separate savings account.\nP2: When a big invoice lands on a Friday night I forget, and then I'm short in September.\nInterviewer: How long does that routine take?\nP2: Ten minutes each time, but it's the remembering that hurts, not the minutes."
+      },
+      {
+        "id": "INT-03",
+        "participantId": "P3",
+        "participantLabel": "P3 · Full-time freelance motion designer (Synthetic)",
+        "role": "Freelance Motion Designer",
+        "companySize": "Solo",
+        "text": "Interviewer: If this existed today, what would you do?\nP3: I'd want it before the January payment, that one always scares me.\nInterviewer: The early-access checkout is live if you want it.\nP3: Done, I just paid the $24 early-access checkout on your waitlist page while we were talking.\nP3: Send me the onboarding link tonight."
+      },
+      {
+        "id": "INT-04",
+        "participantId": "P4",
+        "participantLabel": "P4 · Part-time illustrator with a day job (Synthetic)",
+        "role": "Part-time Illustrator",
+        "companySize": "Solo (side income)",
+        "text": "Interviewer: How do taxes on your illustration income work for you?\nP4: My accountant does everything once a year for $350 and I've never been penalised.\nP4: My day job withholds enough that the side income barely moves the needle.\nInterviewer: Would automation change anything for you?\nP4: Not really. It sounds handy for other people."
+      },
+      {
+        "id": "INT-05",
+        "participantId": "P5",
+        "participantLabel": "P5 · Part-time video creator (Synthetic)",
+        "role": "Part-time Video Creator",
+        "companySize": "Solo (side income)",
+        "text": "Interviewer: What do you think of the concept?\nP5: Love it, the design is gorgeous.\nP5: If my channel takes off next year, I would totally sign up.\nInterviewer: How much did your channel earn last year?\nP5: Around $3,000, so it's not really a tax problem yet."
+      },
+      {
+        "id": "INT-06",
+        "participantId": "P6",
+        "participantLabel": "P6 · Part-time newsletter writer (Synthetic)",
+        "role": "Part-time Newsletter Writer",
+        "companySize": "Solo (side income)",
+        "text": "Interviewer: Have you used money or budgeting apps before?\nP6: I tried two budgeting apps last year and cancelled both within a month.\nP6: Connecting my bank felt creepy and the categories were always wrong.\nInterviewer: What would make you trust one?\nP6: I guess if it never touched my bank login, I might try it."
+      }
+    ],
+    "verifiedQuotes": [
+      {
+        "id": "FT-Q01",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "Last April I paid a $410 underpayment penalty because I skipped two quarterly payments.",
+        "lineNumber": 2,
+        "grade": "past_behaviour",
+        "stance": "supports",
+        "reason": "Real money already lost to the exact problem the product targets.",
+        "verified": true,
+        "startOffset": 52,
+        "endOffset": 139,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q02",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "Honestly, nothing yet. I keep meaning to.",
+        "lineNumber": 5,
+        "grade": "past_behaviour",
+        "stance": "neutral",
+        "reason": "Pain did not trigger action; the problem may not be urgent enough to change behaviour on its own.",
+        "verified": true,
+        "startOffset": 258,
+        "endOffset": 299,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q03",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "This is a really smart idea, by the way.",
+        "lineNumber": 6,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Polite praise; carries no weight on its own.",
+        "verified": true,
+        "startOffset": 304,
+        "endOffset": 344,
+        "isHardEvidence": false
+      },
+      {
+        "id": "FT-Q04",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "Every time a client pays, I open my spreadsheet and manually move 30% into a separate savings account.",
+        "lineNumber": 2,
+        "grade": "workaround",
+        "stance": "supports",
+        "reason": "A recurring manual workaround the product would replace directly.",
+        "verified": true,
+        "startOffset": 58,
+        "endOffset": 160,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q05",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "When a big invoice lands on a Friday night I forget, and then I'm short in September.",
+        "lineNumber": 3,
+        "grade": "past_behaviour",
+        "stance": "supports",
+        "reason": "Concrete failure mode of the current workaround.",
+        "verified": true,
+        "startOffset": 165,
+        "endOffset": 250,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q06",
+        "excerptId": "INT-03",
+        "participantId": "P3",
+        "quote": "Done, I just paid the $24 early-access checkout on your waitlist page while we were talking.",
+        "lineNumber": 4,
+        "grade": "commitment",
+        "stance": "supports",
+        "reason": "Real money committed during the interview at the target price.",
+        "verified": true,
+        "startOffset": 193,
+        "endOffset": 285,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q07",
+        "excerptId": "INT-03",
+        "participantId": "P3",
+        "quote": "I'd want it before the January payment, that one always scares me.",
+        "lineNumber": 2,
+        "grade": "opinion",
+        "stance": "supports",
+        "reason": "States timing urgency; backed up by the payment that follows.",
+        "verified": true,
+        "startOffset": 59,
+        "endOffset": 125,
+        "isHardEvidence": false
+      },
+      {
+        "id": "FT-Q08",
+        "excerptId": "INT-04",
+        "participantId": "P4",
+        "quote": "My accountant does everything once a year for $350 and I've never been penalised.",
+        "lineNumber": 2,
+        "grade": "past_behaviour",
+        "stance": "contradicts",
+        "reason": "Side-income segment already solves this cheaply with no penalty history.",
+        "verified": true,
+        "startOffset": 72,
+        "endOffset": 153,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q09",
+        "excerptId": "INT-04",
+        "participantId": "P4",
+        "quote": "Not really. It sounds handy for other people.",
+        "lineNumber": 5,
+        "grade": "opinion",
+        "stance": "contradicts",
+        "reason": "Explicitly excludes themselves from the target market.",
+        "verified": true,
+        "startOffset": 291,
+        "endOffset": 336,
+        "isHardEvidence": false
+      },
+      {
+        "id": "FT-Q10",
+        "excerptId": "INT-05",
+        "participantId": "P5",
+        "quote": "Love it, the design is gorgeous.",
+        "lineNumber": 2,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Praise for visuals, not for solving a problem.",
+        "verified": true,
+        "startOffset": 51,
+        "endOffset": 83,
+        "isHardEvidence": false
+      },
+      {
+        "id": "FT-Q11",
+        "excerptId": "INT-05",
+        "participantId": "P5",
+        "quote": "If my channel takes off next year, I would totally sign up.",
+        "lineNumber": 3,
+        "grade": "hypothetical",
+        "stance": "supports",
+        "reason": "Conditional future intention.",
+        "verified": true,
+        "startOffset": 88,
+        "endOffset": 147,
+        "isHardEvidence": false
+      },
+      {
+        "id": "FT-Q12",
+        "excerptId": "INT-05",
+        "participantId": "P5",
+        "quote": "Around $3,000, so it's not really a tax problem yet.",
+        "lineNumber": 5,
+        "grade": "past_behaviour",
+        "stance": "contradicts",
+        "reason": "Income level shows the problem does not exist yet for this participant.",
+        "verified": true,
+        "startOffset": 207,
+        "endOffset": 259,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q13",
+        "excerptId": "INT-06",
+        "participantId": "P6",
+        "quote": "I tried two budgeting apps last year and cancelled both within a month.",
+        "lineNumber": 2,
+        "grade": "past_behaviour",
+        "stance": "contradicts",
+        "reason": "Demonstrated churn from adjacent money tools in the side-income segment.",
+        "verified": true,
+        "startOffset": 63,
+        "endOffset": 134,
+        "isHardEvidence": true
+      },
+      {
+        "id": "FT-Q14",
+        "excerptId": "INT-06",
+        "participantId": "P6",
+        "quote": "I guess if it never touched my bank login, I might try it.",
+        "lineNumber": 5,
+        "grade": "hypothetical",
+        "stance": "neutral",
+        "reason": "Conditional interest that surfaces a trust/privacy requirement.",
+        "verified": true,
+        "startOffset": 256,
+        "endOffset": 314,
+        "isHardEvidence": false
+      },
+      {
+        "id": "FT-Q15",
+        "excerptId": "INT-06",
+        "participantId": "P6",
+        "quote": "Connecting my bank felt creepy and the categories were always wrong.",
+        "lineNumber": 3,
+        "grade": "opinion",
+        "stance": "contradicts",
+        "reason": "Trust objection to bank connections, which the core automation depends on.",
+        "verified": true,
+        "startOffset": 139,
+        "endOffset": 207,
+        "isHardEvidence": false
+      }
+    ],
+    "droppedQuotes": [
+      {
+        "id": "FT-D01",
+        "excerptId": "INT-04",
+        "participantId": "P4",
+        "claimedQuote": "I'd switch from my accountant tomorrow for $24 a month.",
+        "claimedGrade": "commitment",
+        "dropReason": "Exact or normalized substring not found in INT-04. P4 says the opposite (happy with their accountant). This fabricated quote was removed before grading and is excluded from every count."
+      }
+    ],
+    "contradictions": [
+      {
+        "id": "FT-C01",
+        "topic": "Is the penalty pain shared by everyone the hypothesis calls a 'freelancer'?",
+        "quoteIdA": "FT-Q01",
+        "quoteIdB": "FT-Q08",
+        "summary": "P1 (full-time) paid a $410 underpayment penalty, while P4 (side income) has never been penalised and pays an accountant $350 a year. The pain appears to depend on the segment."
+      },
+      {
+        "id": "FT-C02",
+        "topic": "Will this segment stick with a money app?",
+        "quoteIdA": "FT-Q06",
+        "quoteIdB": "FT-Q13",
+        "summary": "P3 (full-time) paid during the interview, but P6 (side income) cancelled two budgeting apps within a month."
+      }
+    ],
+    "composition": {
+      "totalExcerpts": 6,
+      "uniqueParticipants": 6,
+      "duplicateParticipantsDetected": [],
+      "totalVerifiedQuotes": 15,
+      "hardEvidenceCount": 8,
+      "softNoiseCount": 7,
+      "hardEvidenceRatio": 0.53,
+      "complimentCount": 2,
+      "hypotheticalCount": 2,
+      "contradictionCount": 5,
+      "supportingUniqueParticipants": 4,
+      "hardSupportingUniqueParticipants": 3,
+      "droppedQuoteCount": 1
+    },
+    "devilsAdvocate": {
+      "competingExplanation": "The hypothesis bundles two different markets. Full-time freelancers with irregular income have a real, costly problem; part-time creators with withholding from a day job do not. The positive signal is real but belongs to a narrower segment than the hypothesis claims.",
+      "strongestCounterCase": "All three side-income participants contradict or dilute the hypothesis with behaviour: an accountant at $350/year with zero penalties, $3,000 of income that creates no tax problem, and two money apps cancelled within a month. Even in the strong segment, P1 felt a $410 penalty and still changed nothing, so the willingness to switch is unproven beyond one paid checkout (P3).",
+      "challengedAssumptions": [
+        {
+          "id": "A-1",
+          "assumption": "'Freelancers' is one segment with one pain.",
+          "whyFragile": "Full-time and side-income participants show opposite behaviour around penalties and accountants.",
+          "citedQuoteIds": [
+            "FT-Q01",
+            "FT-Q08",
+            "FT-Q12"
+          ]
+        },
+        {
+          "id": "A-2",
+          "assumption": "Feeling the pain leads to adopting a tool.",
+          "whyFragile": "P1 paid a penalty and still did nothing; P6 cancelled two adjacent apps within a month.",
+          "citedQuoteIds": [
+            "FT-Q02",
+            "FT-Q13"
+          ]
+        },
+        {
+          "id": "A-3",
+          "assumption": "Users will connect bank accounts to automate transfers.",
+          "whyFragile": "Connecting a bank 'felt creepy' to P6; trust may block the core automation.",
+          "citedQuoteIds": [
+            "FT-Q15",
+            "FT-Q14"
+          ]
+        }
+      ],
+      "disconfirmingExperiment": {
+        "title": "Segment-split paid pre-order",
+        "action": "Run the same $24 early-access checkout page to two lists: 15 full-time freelancers and 15 side-income creators, each with one sentence on the problem. Count paid checkouts per segment over 7 days.",
+        "passThreshold": "At least 3 paid checkouts from full-time freelancers and fewer than 1 from side-income creators confirms narrowing the segment.",
+        "estimatedEffort": "4 hours, $0"
+      },
+      "status": "completed",
+      "note": "Recorded replay: curated reference output for the bundled synthetic pack. No LLM call was made."
+    },
+    "calibration": {
+      "lockedPrediction": "survived",
+      "lockedConfidence": 70,
+      "evidenceSignal": "weak",
+      "calibrationHeadline": "You locked 70% that the hypothesis survived. Hard support comes from 3 participants, but 3 hard-evidence quotes from another segment contradict it: the evidence supports a narrower segment, not the whole hypothesis.",
+      "warnings": [
+        "3 hard-evidence quote(s) contradict the hypothesis."
+      ],
+      "requiresOverrideJustification": false
+    },
+    "trace": [
+      {
+        "step": "pii_redact",
+        "label": "Deterministic PII redaction",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "regex-redactor",
+        "durationMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Synthetic pack: no emails, phone numbers or personal names in excerpt text; 0 redactions."
+      },
+      {
+        "step": "extract_and_grade",
+        "label": "Extract quotes + 6-class Mom-Test grading",
+        "status": "ok",
+        "provider": "fixture-replay",
+        "modelId": "curated-reference-output",
+        "durationMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Replay: hand-curated reference extraction authored offline for this synthetic pack, in the same schema the live openai/gpt-oss-20b call returns. Includes 1 fabricated quote on purpose to demonstrate the verifier. No LLM call was made."
+      },
+      {
+        "step": "verify_citations",
+        "label": "Deterministic citation verifier",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "exact-substring-verifier",
+        "durationMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "15 quotes verified verbatim with offsets; 1 fabricated quote dropped (red)."
+      },
+      {
+        "step": "count_participants",
+        "label": "Unique-participant & duplicate-speaker count",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "participant-counter",
+        "durationMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "6 excerpts, 6 unique participants, 0 duplicate speaker(s)."
+      },
+      {
+        "step": "devils_advocate",
+        "label": "Cross-model devil's advocate",
+        "status": "ok",
+        "provider": "fixture-replay",
+        "modelId": "curated-reference-output",
+        "durationMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Replay: hand-curated reference counter-case in the same schema the live openai/gpt-oss-120b call returns. No LLM call was made."
+      }
+    ],
+    "usage": {
+      "totalLlmCalls": 0,
+      "totalInputTokens": 0,
+      "totalOutputTokens": 0,
+      "estimatedCostUsd": 0
+    },
+    "warnings": [
+      "Recorded replay: this result was not produced by a live model run. Switch to Live mode with a free Groq key to analyze your own excerpts.",
+      "All participants, clinics and companies in this pack are synthetic."
+    ]
+  },
+  "dev-pr-reviewer": {
+    "runId": "replay-dev-pr-reviewer-v1",
+    "mode": "replay",
+    "isRecordedReplay": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "hypothesis": "Engineering leads at startups with 10-50 engineers will pay $15 per developer per month for an automated PR reviewer that flags risky database migrations and missing tests before human review.",
+    "targetSegment": "Engineering leads and CTOs at 10-50 engineer SaaS startups",
+    "piiRedactionSummary": {
+      "redactedCount": 0,
+      "categories": []
+    },
+    "excerpts": [
+      {
+        "id": "INT-01",
+        "participantId": "P1",
+        "participantLabel": "P1 · Engineering Lead, B2B logistics SaaS (Synthetic)",
+        "role": "Engineering Lead",
+        "companySize": "24 engineers",
+        "text": "Interviewer: When did a pull request last hurt you in production?\nP1: In March a migration locked our orders table for 40 minutes during peak hours.\nP1: We lost roughly a day of support time cleaning up after it.\nInterviewer: What did you change after that?\nP1: Now we pay a contractor $1,200 a month to review every migration before it merges.\nP1: It works, but it adds a day of latency to every schema change."
+      },
+      {
+        "id": "INT-02",
+        "participantId": "P2",
+        "participantLabel": "P2 · Staff Engineer, fintech startup (Synthetic)",
+        "role": "Staff Engineer",
+        "companySize": "31 engineers",
+        "text": "Interviewer: How do you catch missing tests today?\nP2: I wrote a pre-commit hook that greps for ALTER TABLE and blocks the commit unless there's a test file.\nP2: Half the team bypasses it with --no-verify when they're in a hurry.\nInterviewer: How often does that bite you?\nP2: Last quarter two untested migrations reached staging and one reached production."
+      },
+      {
+        "id": "INT-03",
+        "participantId": "P3",
+        "participantLabel": "P3 · CTO, HR-tech startup (Synthetic)",
+        "role": "CTO",
+        "companySize": "18 engineers",
+        "text": "Interviewer: Where would this sit in your budget?\nP3: I've already got budget approval for a 4-week pilot with 12 seats.\nP3: Send me your security questionnaire today so procurement can start.\nInterviewer: What would make the pilot a success for you?\nP3: Zero migrations reaching production without a test, and reviewers spending less time on boilerplate."
+      },
+      {
+        "id": "INT-04",
+        "participantId": "P4",
+        "participantLabel": "P4 · Senior Engineer, e-commerce platform (Synthetic)",
+        "role": "Senior Engineer",
+        "companySize": "12 engineers",
+        "text": "Interviewer: How does your team review migrations?\nP4: Honestly, our seniors review migrations pretty well, and I'm not sure I'd trust a bot to block a merge.\nP4: Maybe as a comment, not as a gate.\nInterviewer: Has a migration ever caused an incident for you?\nP4: Not in the last year that I know of."
+      },
+      {
+        "id": "INT-05",
+        "participantId": "P2",
+        "participantLabel": "P2 · Staff Engineer, fintech startup (Synthetic)",
+        "role": "Staff Engineer",
+        "companySize": "31 engineers",
+        "text": "Interviewer: Thanks for the follow-up. Where did you land after our first call?\nP2: I booked a 30-minute slot with our CTO next Tuesday for a demo.\nP2: He signs anything under $500 a month without procurement.\nInterviewer: Anything you need before Tuesday?\nP2: Run it on our last 50 merged PRs so he sees real misses, not a slide deck."
+      },
+      {
+        "id": "INT-06",
+        "participantId": "P5",
+        "participantLabel": "P5 · Engineering Manager, analytics startup (Synthetic)",
+        "role": "Engineering Manager",
+        "companySize": "40 engineers",
+        "text": "Interviewer: What do you think after the walkthrough?\nP5: Super cool demo, the migration diff view is slick.\nInterviewer: What does your process look like today?\nP5: We already block merges in CI when a migration has no matching rollback script, and we built that ourselves last year."
+      }
+    ],
+    "verifiedQuotes": [
+      {
+        "id": "PR-Q01",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "In March a migration locked our orders table for 40 minutes during peak hours.",
+        "lineNumber": 2,
+        "grade": "past_behaviour",
+        "stance": "supports",
+        "reason": "A concrete production incident caused by exactly the risk the product flags.",
+        "verified": true,
+        "startOffset": 70,
+        "endOffset": 148,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q02",
+        "excerptId": "INT-01",
+        "participantId": "P1",
+        "quote": "Now we pay a contractor $1,200 a month to review every migration before it merges.",
+        "lineNumber": 5,
+        "grade": "workaround",
+        "stance": "supports",
+        "reason": "Already paying real money for a manual version of the solution.",
+        "verified": true,
+        "startOffset": 262,
+        "endOffset": 344,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q03",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "I wrote a pre-commit hook that greps for ALTER TABLE and blocks the commit unless there's a test file.",
+        "lineNumber": 2,
+        "grade": "workaround",
+        "stance": "supports",
+        "reason": "Built an internal workaround; shows the pain is real enough to spend engineering time on.",
+        "verified": true,
+        "startOffset": 55,
+        "endOffset": 157,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q04",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "Half the team bypasses it with --no-verify when they're in a hurry.",
+        "lineNumber": 3,
+        "grade": "past_behaviour",
+        "stance": "supports",
+        "reason": "The current workaround fails in practice.",
+        "verified": true,
+        "startOffset": 162,
+        "endOffset": 229,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q05",
+        "excerptId": "INT-02",
+        "participantId": "P2",
+        "quote": "Last quarter two untested migrations reached staging and one reached production.",
+        "lineNumber": 5,
+        "grade": "past_behaviour",
+        "stance": "supports",
+        "reason": "Recent concrete failures despite the workaround.",
+        "verified": true,
+        "startOffset": 277,
+        "endOffset": 357,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q06",
+        "excerptId": "INT-03",
+        "participantId": "P3",
+        "quote": "I've already got budget approval for a 4-week pilot with 12 seats.",
+        "lineNumber": 2,
+        "grade": "commitment",
+        "stance": "supports",
+        "reason": "Budget approved by the decision-maker for a defined pilot.",
+        "verified": true,
+        "startOffset": 54,
+        "endOffset": 120,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q07",
+        "excerptId": "INT-03",
+        "participantId": "P3",
+        "quote": "Send me your security questionnaire today so procurement can start.",
+        "lineNumber": 3,
+        "grade": "commitment",
+        "stance": "supports",
+        "reason": "Initiates procurement: a costly next step that signals real intent.",
+        "verified": true,
+        "startOffset": 125,
+        "endOffset": 192,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q08",
+        "excerptId": "INT-04",
+        "participantId": "P4",
+        "quote": "Honestly, our seniors review migrations pretty well, and I'm not sure I'd trust a bot to block a merge.",
+        "lineNumber": 2,
+        "grade": "opinion",
+        "stance": "contradicts",
+        "reason": "Trust objection to automated gating; one participant, no incident history.",
+        "verified": true,
+        "startOffset": 55,
+        "endOffset": 158,
+        "isHardEvidence": false
+      },
+      {
+        "id": "PR-Q09",
+        "excerptId": "INT-04",
+        "participantId": "P4",
+        "quote": "Not in the last year that I know of.",
+        "lineNumber": 5,
+        "grade": "past_behaviour",
+        "stance": "contradicts",
+        "reason": "No recent incidents: this team may not feel the pain.",
+        "verified": true,
+        "startOffset": 264,
+        "endOffset": 300,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q10",
+        "excerptId": "INT-05",
+        "participantId": "P2",
+        "quote": "I booked a 30-minute slot with our CTO next Tuesday for a demo.",
+        "lineNumber": 2,
+        "grade": "commitment",
+        "stance": "supports",
+        "reason": "Calendar time committed with the budget holder.",
+        "verified": true,
+        "startOffset": 84,
+        "endOffset": 147,
+        "isHardEvidence": true
+      },
+      {
+        "id": "PR-Q11",
+        "excerptId": "INT-05",
+        "participantId": "P2",
+        "quote": "He signs anything under $500 a month without procurement.",
+        "lineNumber": 3,
+        "grade": "opinion",
+        "stance": "neutral",
+        "reason": "Useful buying-process context; not evidence by itself.",
+        "verified": true,
+        "startOffset": 152,
+        "endOffset": 209,
+        "isHardEvidence": false
+      },
+      {
+        "id": "PR-Q12",
+        "excerptId": "INT-06",
+        "participantId": "P5",
+        "quote": "Super cool demo, the migration diff view is slick.",
+        "lineNumber": 2,
+        "grade": "compliment",
+        "stance": "supports",
+        "reason": "Praise for the demo; carries no weight on its own.",
+        "verified": true,
+        "startOffset": 58,
+        "endOffset": 108,
+        "isHardEvidence": false
+      },
+      {
+        "id": "PR-Q13",
+        "excerptId": "INT-06",
+        "participantId": "P5",
+        "quote": "We already block merges in CI when a migration has no matching rollback script, and we built that ourselves last year.",
+        "lineNumber": 4,
+        "grade": "workaround",
+        "stance": "neutral",
+        "reason": "A home-built alternative: proves the pain but also means this team may not need to buy.",
+        "verified": true,
+        "startOffset": 166,
+        "endOffset": 284,
+        "isHardEvidence": true
+      }
+    ],
+    "droppedQuotes": [
+      {
+        "id": "PR-D01",
+        "excerptId": "INT-06",
+        "participantId": "P5",
+        "claimedQuote": "We'd replace our CI check with your tool next sprint.",
+        "claimedGrade": "commitment",
+        "dropReason": "Exact or normalized substring not found in INT-06. P5 describes their own CI check but never offers to replace it. This fabricated quote was removed before grading and is excluded from every count."
+      }
+    ],
+    "contradictions": [
+      {
+        "id": "PR-C01",
+        "topic": "Should the reviewer be a hard gate or a comment?",
+        "quoteIdA": "PR-Q03",
+        "quoteIdB": "PR-Q08",
+        "summary": "P2 built a blocking hook (and the team bypasses it), while P4 would only trust the bot as a comment, not as a gate."
+      },
+      {
+        "id": "PR-C02",
+        "topic": "Is migration risk felt by every team in the segment?",
+        "quoteIdA": "PR-Q01",
+        "quoteIdB": "PR-Q09",
+        "summary": "P1 had a 40-minute production lock in March; P4 reports no migration incident in the last year."
+      }
+    ],
+    "composition": {
+      "totalExcerpts": 6,
+      "uniqueParticipants": 5,
+      "duplicateParticipantsDetected": [
+        {
+          "participantId": "P2",
+          "participantLabel": "P2 · Staff Engineer, fintech startup (Synthetic)",
+          "excerptCount": 2,
+          "quoteCount": 5
+        }
+      ],
+      "totalVerifiedQuotes": 13,
+      "hardEvidenceCount": 10,
+      "softNoiseCount": 3,
+      "hardEvidenceRatio": 0.77,
+      "complimentCount": 1,
+      "hypotheticalCount": 0,
+      "contradictionCount": 2,
+      "supportingUniqueParticipants": 4,
+      "hardSupportingUniqueParticipants": 3,
+      "droppedQuoteCount": 1
+    },
+    "devilsAdvocate": {
+      "competingExplanation": "Demand may be driven by teams that recently had an incident: urgency that fades a few months after the outage. Teams that already built CI checks (P5) or trust their seniors (P4) may see the product as redundant.",
+      "strongestCounterCase": "One of five participants objects to automated gating and has no incidents; another already built a CI check themselves. The 'blocking' design may be rejected and bypassed, just as P2's team bypasses their own hook with --no-verify. Pricing per developer may also be hard to justify against a $1,200/month contractor for a 12-engineer team.",
+      "challengedAssumptions": [
+        {
+          "id": "A-1",
+          "assumption": "Teams want a blocking gate, not advisory comments.",
+          "whyFragile": "P2's team bypasses their own blocking hook; P4 would accept only comments.",
+          "citedQuoteIds": [
+            "PR-Q04",
+            "PR-Q08"
+          ]
+        },
+        {
+          "id": "A-2",
+          "assumption": "Teams that built their own checks will buy.",
+          "whyFragile": "P5 already blocks merges in CI with an in-house rule built last year.",
+          "citedQuoteIds": [
+            "PR-Q13"
+          ]
+        },
+        {
+          "id": "A-3",
+          "assumption": "Incident-driven urgency persists after the incident.",
+          "whyFragile": "The strongest signals come from teams with recent incidents; P4 has had none.",
+          "citedQuoteIds": [
+            "PR-Q01",
+            "PR-Q09"
+          ]
+        }
+      ],
+      "disconfirmingExperiment": {
+        "title": "Backtest on real merged PRs before the pilot starts",
+        "action": "Run the reviewer in comment-only mode on P2's last 50 merged PRs and P3's last 50, then ask each lead to label every flag as 'would have caught a real problem' or 'noise'.",
+        "passThreshold": "At least 60% of flags labelled useful and at least 1 flag matching a real past incident, in both repos.",
+        "estimatedEffort": "1 day, $0"
+      },
+      "status": "completed",
+      "note": "Recorded replay: curated reference output for the bundled synthetic pack. No LLM call was made."
+    },
+    "calibration": {
+      "lockedPrediction": "inconclusive",
+      "lockedConfidence": 55,
+      "evidenceSignal": "strong",
+      "calibrationHeadline": "You locked only 55% (inconclusive). 8 hard-evidence quotes from 3 different participants support it, including paid workarounds and pilot commitments. You may be underconfident.",
+      "warnings": [
+        "P2 appears in 2 excerpts and contributes 5 quotes: 6 excerpts represent only 5 people.",
+        "1 hard-evidence quote(s) contradict the hypothesis.",
+        "Your locked prediction is more pessimistic than the verified evidence."
+      ],
+      "requiresOverrideJustification": false
+    },
+    "trace": [
+      {
+        "step": "pii_redact",
+        "label": "Deterministic PII redaction",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "regex-redactor",
+        "durationMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Synthetic pack: no emails, phone numbers or personal names in excerpt text; 0 redactions."
+      },
+      {
+        "step": "extract_and_grade",
+        "label": "Extract quotes + 6-class Mom-Test grading",
+        "status": "ok",
+        "provider": "fixture-replay",
+        "modelId": "curated-reference-output",
+        "durationMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Replay: hand-curated reference extraction authored offline for this synthetic pack, in the same schema the live openai/gpt-oss-20b call returns. Includes 1 fabricated quote on purpose to demonstrate the verifier. No LLM call was made."
+      },
+      {
+        "step": "verify_citations",
+        "label": "Deterministic citation verifier",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "exact-substring-verifier",
+        "durationMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "13 quotes verified verbatim with offsets; 1 fabricated quote dropped (red)."
+      },
+      {
+        "step": "count_participants",
+        "label": "Unique-participant & duplicate-speaker count",
+        "status": "deterministic",
+        "provider": "deterministic",
+        "modelId": "participant-counter",
+        "durationMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "6 excerpts, 5 unique participants, 1 duplicate speaker(s)."
+      },
+      {
+        "step": "devils_advocate",
+        "label": "Cross-model devil's advocate",
+        "status": "ok",
+        "provider": "fixture-replay",
+        "modelId": "curated-reference-output",
+        "durationMs": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "note": "Replay: hand-curated reference counter-case in the same schema the live openai/gpt-oss-120b call returns. No LLM call was made."
+      }
+    ],
+    "usage": {
+      "totalLlmCalls": 0,
+      "totalInputTokens": 0,
+      "totalOutputTokens": 0,
+      "estimatedCostUsd": 0
+    },
+    "warnings": [
+      "Recorded replay: this result was not produced by a live model run. Switch to Live mode with a free Groq key to analyze your own excerpts.",
+      "All participants, clinics and companies in this pack are synthetic."
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/*
+  Evidence Gate, business edition.
+  Palette: the "Surveyor's Riso" pigments (Sanzo Wada plates 314 and 333) used sparingly as semantic accents
+  on a calm neutral workspace. Every text colour passes WCAG AA on its background.
+    ink        #253122  text and structure
+    teal-ink   #006b63  verified hard evidence
+    vermilion  #b33612  fabricated quotes, contradictions, warnings
+    yolk       #ffdd00  highlighter for the selected quote only; yolk-ink #7a6200 for "your prediction"
+    fog-ink    #5e6a6c  soft noise
+  Type scale (px): 28 page title / 18 section title / 15 body / 13 labels / 12 meta. Nothing smaller than 12.
+  Radius: 6px on panels, inputs and buttons.
+*/
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #f4f2ec;
+  --color-sheet: #ffffff;
+  --color-vellum: #eeebe3;
+  --color-ink: #253122;
+  --color-ink-soft: #3e4a3a;
+  --color-graphite: #586055;
+  --color-rule: rgb(37 49 34 / 0.13);
+  --color-rule-strong: rgb(37 49 34 / 0.26);
+  --color-vermilion: #f15a30;
+  --color-vermilion-ink: #b33612;
+  --color-vermilion-soft: #fdebe4;
+  --color-teal: #00978d;
+  --color-teal-ink: #006b63;
+  --color-teal-soft: #e2f3f0;
+  --color-yolk: #ffdd00;
+  --color-yolk-ink: #7a6200;
+  --color-yolk-soft: #fff7c7;
+  --color-fog: #b6bfc1;
+  --color-fog-ink: #5e6a6c;
+  --color-fog-soft: #eef0ef;
+}
+
+:root {
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.55;
+}
+::selection {
+  background: rgb(255 221 0 / 0.5);
+  color: var(--color-ink);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll-ledger {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(37 49 34 / 0.25) transparent;
+}
+
+/* Hatch marks soft-noise segments in the composition bar, so the chart is readable without colour. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(94 106 108 / 0.35) 0 2px, transparent 2px 6px);
+}
+
+/* Highlight for the quote selected in the transcript reader. */
+.mark-span {
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  cursor: pointer;
+}
+.mark-hard {
+  background-image: linear-gradient(to top, rgb(0 151 141 / 0.22) 0 34%, transparent 34%);
+}
+.mark-soft {
+  background-image: linear-gradient(to top, rgb(126 138 140 / 0.22) 0 30%, transparent 30%);
+}
+.mark-active {
+  background-image: linear-gradient(rgb(255 221 0 / 0.75), rgb(255 221 0 / 0.75));
+  animation: marker-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mark-active.is-hard {
+  box-shadow: inset 0 -2px 0 var(--color-teal-ink);
+}
+@keyframes marker-in {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+/* Change-blindness fix (UX #36): the region that just changed gets one visible pulse. */
+@keyframes flash-target {
+  0% { box-shadow: 0 0 0 0 rgb(255 221 0 / 0); }
+  20% { box-shadow: 0 0 0 4px rgb(255 221 0 / 0.95); }
+  100% { box-shadow: 0 0 0 9px rgb(255 221 0 / 0); }
+}
+.flash-target {
+  animation: flash-target 900ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+/* Visible keyboard focus everywhere. */
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #253122;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(255 221 0 / 0.9);
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  border-radius: 6px;
+  background: #253122;
+  color: #ffffff;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: top 150ms var(--ease-out);
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Native range slider for confidence. */
+.confidence-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  background: transparent;
+  cursor: pointer;
+}
+.confidence-range:disabled {
+  cursor: not-allowed;
+}
+.confidence-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-ink) 0%, var(--color-ink) var(--fill, 50%), rgb(37 49 34 / 0.14) var(--fill, 50%));
+}
+.confidence-range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(37 49 34 / 0.14);
+}
+.confidence-range::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-ink);
+}
+.confidence-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+.confidence-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
