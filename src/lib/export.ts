@@ -37,7 +37,7 @@ export function renderDecisionBriefMarkdown(analysis: AnalyzeResponse, ruling: F
   const overrides = new Map(ruling.quoteOverrides.map((override) => [override.quoteId, override]));
   const reviewed = new Set(ruling.challengedAssumptionIds);
   const lines = [
-    "# Evidence Gate decision brief",
+    "# FactSeal decision brief",
     "",
     `- **Run:** ${inline(analysis.runId)} · ${analysis.isRecordedReplay ? "Recorded fixture replay" : "Live workflow"}`,
     `- **Hypothesis:** ${inline(analysis.hypothesis)}`,

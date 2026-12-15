@@ -45,12 +45,12 @@ export function Spine(props: SpineProps) {
         <button
           type="button"
           onClick={() => onNavigate("predict")}
-          aria-label="Evidence Gate, go to Predict"
+          aria-label="FactSeal, go to Predict"
           className="flex items-center gap-3 border-b border-paper/15 px-6 py-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yolk"
         >
           <Mark />
           <span>
-            <span className="font-display block text-[28px] uppercase leading-[0.85] tracking-[-0.01em]">Evidence Gate</span>
+            <span className="font-display block text-[28px] uppercase leading-[0.85] tracking-[-0.01em]">FactSeal</span>
             <span className="mt-1.5 block font-mono font-mono-narrow text-[11px] uppercase tracking-[0.08em] text-paper/70">Dossier {dossierId}</span>
           </span>
         </button>

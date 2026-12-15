@@ -25,7 +25,7 @@ import { TraceDrawer } from "./TraceDrawer";
 import { FeedbackLayer, notify } from "./feedback";
 import { Button, MaskRise, PREDICTION_LABEL, SIGNAL_META } from "./ui";
 
-const STORAGE_KEY = "evidence-gate:arena-kiro:v1";
+const STORAGE_KEY = "factseal:session:v1";
 
 const STAGE_COPY: Record<StageId, { title: string; sub: string }> = {
   predict: {
@@ -540,7 +540,7 @@ export function EvidenceGateApp() {
               className="font-display pointer-events-none -mb-10 select-none px-4 text-[13vw] uppercase leading-[0.8] text-ink/[0.045] sm:px-8 lg:-mb-16 lg:text-[8vw]"
               style={{ maskImage: "linear-gradient(to bottom, #000 30%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, #000 30%, transparent)" }}
             >
-              Evidence Gate
+              FactSeal
             </div>
           </footer>
         </div>

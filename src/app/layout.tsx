@@ -27,7 +27,7 @@ const mono = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Evidence Gate | The decision dossier",
+  title: "FactSeal | The decision dossier",
   description:
     "Commit to a belief, audit every customer quote against the transcript, measure the gap, and rule on the record before you build.",
 };

@@ -302,7 +302,7 @@ function Seal({ half }: { half?: "left" | "right" }) {
         <g className="seal-spin">
           <text fontSize="9" letterSpacing="1.5" className="font-mono" fill="#253122" fontWeight="600">
             <textPath href={`#${id}-ring`} textLength="350">
-              SEALED · EVIDENCE GATE · SEALED · EVIDENCE GATE ·
+              SEALED · FACTSEAL · SEALED · FACTSEAL ·
             </textPath>
           </text>
         </g>
@@ -369,10 +369,10 @@ function SealedBrief({
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "Copied" : "Copy Markdown"}
             </Button>
-            <Button size="sm" onClick={() => { downloadFile(`evidence-gate-${stamp}.md`, markdown, "text/markdown"); notify(`Downloaded evidence-gate-${stamp}.md`, { tone: "hard", where: "Downloads folder" }); }}>
+            <Button size="sm" onClick={() => { downloadFile(`factseal-${stamp}.md`, markdown, "text/markdown"); notify(`Downloaded factseal-${stamp}.md`, { tone: "hard", where: "Downloads folder" }); }}>
               <FileDown className="h-3.5 w-3.5" /> .md
             </Button>
-            <Button size="sm" onClick={() => { downloadFile(`evidence-gate-${stamp}.json`, JSON.stringify({ analysis, ruling }, null, 2), "application/json"); notify(`Downloaded evidence-gate-${stamp}.json`, { tone: "hard", where: "Downloads folder" }); }}>
+            <Button size="sm" onClick={() => { downloadFile(`factseal-${stamp}.json`, JSON.stringify({ analysis, ruling }, null, 2), "application/json"); notify(`Downloaded factseal-${stamp}.json`, { tone: "hard", where: "Downloads folder" }); }}>
               <FileJson className="h-3.5 w-3.5" /> .json
             </Button>
             <Button size="sm" variant="quiet" className={cn("ml-auto", confirmReset && "text-vermilion-ink")} onClick={() => { if (confirmReset) onReset(); else { setConfirmReset(true); notify("Press Reset again within 3 seconds to wipe this session", { tone: "alert", target: "brief-actions", where: "Decision brief", noScroll: true }); } }}>

@@ -1,6 +1,6 @@
 # Human judgment
 
-Evidence Gate is built for the 20% “Human Judgment by Design” score and for the **Critical Thinking by Design Award (€150)**. The agent prepares a hostile reading of interviews the founder already has. The founder decides whether a sprint happens. Those are different jobs, and the export button is how the difference is enforced.
+FactSeal is built for the 20% “Human Judgment by Design” score and for the **Critical Thinking by Design Award (€150)**. The agent prepares a hostile reading of interviews the founder already has. The founder decides whether a sprint happens. Those are different jobs, and the export button is how the difference is enforced.
 
 The award text in the HETIC guide is about strengthening critical thinking rather than replacing it. A summary with action items fails that test. A board that can be copied before the founder has said what they believe also fails it. The gate below is the product.
 

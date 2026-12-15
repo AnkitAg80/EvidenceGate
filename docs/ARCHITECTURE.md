@@ -1,6 +1,6 @@
 # Architecture
 
-Evidence Gate is one Next.js 15 App Router process. The browser holds the draft and the ruling. The server is stateless: it validates a request, redacts, calls at most two free models, checks the quotes with ordinary string code, and returns JSON. Nothing is written to a database.
+FactSeal is one Next.js 15 App Router process. The browser holds the draft and the ruling. The server is stateless: it validates a request, redacts, calls at most two free models, checks the quotes with ordinary string code, and returns JSON. Nothing is written to a database.
 
 The drawing in [`architecture.excalidraw`](architecture.excalidraw) is the same pipeline. Open it at [excalidraw.com](https://excalidraw.com) via **Open** → the file. This page is the failure-mode companion.
 

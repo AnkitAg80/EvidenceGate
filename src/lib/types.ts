@@ -1,5 +1,5 @@
 // ============================================================================
-// FROZEN SHARED CONTRACT — Evidence Gate (HETIC 2026)
+// FROZEN SHARED CONTRACT — FactSeal (HETIC 2026)
 // Owned by Orchestrator (t2w). Do NOT break or rename exported interfaces.
 // ============================================================================
 

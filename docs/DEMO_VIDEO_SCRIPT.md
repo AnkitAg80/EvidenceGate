@@ -11,7 +11,7 @@ Planted facts you may rely on for this pack: compliments that are not behavior, 
 
 | Time | DO | SAY |
 | :--- | :--- | :--- |
-| 0:00–0:12 | Face or screen. Title card already in the page header: Evidence Gate. | “This is the hour before I commit a sprint off customer interviews. The agent does not decide the sprint.” |
+| 0:00–0:12 | Face or screen. Title card already in the page header: FactSeal. | “This is the hour before I commit a sprint off customer interviews. The agent does not decide the sprint.” |
 | 0:12–0:28 | Click the synthetic pack `clinic-auto-reports`. Point at the hypothesis and the six excerpts. Do not scroll the results, because there are none yet. | “Six synthetic clinic interviews. One bet: they will pay for automated reports. I have not seen the grades.” |
 | 0:28–0:48 | Pre-commitment only. Set prediction to **survived**. Set confidence to **82**. Lock it. Show `lockedAt` or the locked state. Try to peek at the board; it stays closed. | “I lock it first. I think this survived, and I’m 82% sure. I can’t move that number after I see the compliments.” |
 | 0:48–1:08 | Enable the dropped-quote demonstration (`simulateHallucination`). Start the run on **Replay**. Step strip moves: redact, extract, verify, count, critic. | “Replay Mode. Zero keys, zero model calls. I’m still going to show you a quote the model was not allowed to keep.” |

@@ -1,18 +1,20 @@
-# Evidence Gate
+# FactSeal
 
-Evidence Gate is a free, two-call agent that stops a founder from treating polite customer interviews as proof. Paste 6–8 discovery excerpts and one feature or segment hypothesis. Lock what you believe **before** you see the board. The agent grades quotes as past behavior, workarounds, and commitments versus opinions, compliments, and hypotheticals, drops any quote that is not actually in the text, and counts unique people so one loud voice cannot look like a crowd. A second model argues the other side. You still make the sprint call.
+FactSeal is a free, two-call agent that stops a founder from treating polite customer interviews as proof. Paste 6–8 discovery excerpts and one feature or segment hypothesis. Lock what you believe **before** you see the board. The agent grades quotes as past behavior, workarounds, and commitments versus opinions, compliments, and hypotheticals, drops any quote that is not actually in the text, and counts unique people so one loud voice cannot look like a crowd. A second model argues the other side. You still make the sprint call.
 
 The product does not email anyone, does not write the homepage, and does not spend money. A run is two free-tier model calls, or zero calls in Replay Mode.
 
 **Hackathon:** [AI Agents for Founders Challenge — HETIC 2026](https://ai-agents-founders-hetic-26.devpost.com/)  
 **Hard cutoff:** 18 December 2026, 17:00 Europe/Paris (CET).  
-**Judge demo:** Replay Mode. No API key. No card. No install beyond a browser.
+**Live app:** [https://factseal.vercel.app/](https://factseal.vercel.app/)  
+**Repository:** [https://github.com/AnkitAg80/EvidenceGate](https://github.com/AnkitAg80/EvidenceGate)  
+**Judge demo:** Replay Mode (default). No API key. No card. No install beyond a browser.
 
 ## The founder task
 
 Early-stage founders already have notes from a handful of customer conversations. The repetitive job is not “summarize the meeting.” It is deciding whether those notes support **one** build bet, after separating what people did from what they said to be nice.
 
-Evidence Gate covers that step only:
+FactSeal covers that step only:
 
 1. You state the hypothesis, the segment, and (optionally) what would prove you wrong.
 2. You lock a prediction (`survived`, `inconclusive`, or `invalidated`) and a confidence from 0 to 100. The board stays hidden.
@@ -22,7 +24,7 @@ Evidence Gate covers that step only:
 
 ## How a run works
 
-Owned behavior is frozen in [`CONTRACT.md`](CONTRACT.md) and [`src/lib/types.ts`](src/lib/types.ts).
+Shared request/response schemas are frozen in [`src/lib/types.ts`](src/lib/types.ts).
 
 | Step | Who | What |
 | :--- | :--- | :--- |
@@ -80,11 +82,11 @@ The app is Next.js. [`vercel.json`](vercel.json) sets the API routes to 60 secon
 1. Push this directory to a **public** Git host (required for judges; do not push `.env.local`).
 2. Open:
 
-   [https://vercel.com/new/clone?repository-url=**[INSERT_PUBLIC_GITHUB_REPO_URL]**&env=GROQ_API_KEY,OPENROUTER_API_KEY&envDescription=Optional.%20Leave%20both%20empty%20to%20run%20Replay%20Mode%20at%20%240.&project-name=evidence-gate&framework=nextjs](https://vercel.com/new)
+   [https://vercel.com/new/clone?repository-url=https://github.com/AnkitAg80/EvidenceGate&env=GROQ_API_KEY,OPENROUTER_API_KEY&envDescription=Optional.%20Leave%20both%20empty%20to%20run%20Replay%20Mode%20at%20%240.&project-name=factseal&framework=nextjs](https://vercel.com/new)
 
 3. Import on the **Hobby** plan. Do not attach Groq, OpenRouter, or Vercel billing that turns the runtime into a paid tier.
 4. Leave both env vars empty for the public judge link. Judges then get Replay only, which is the intended free test.
-5. Paste the deployment URL into the Devpost page where it says `[INSERT LIVE VERCEL URL]`.
+5. Paste the deployment URL into the Devpost page where it says `https://factseal.vercel.app/`.
 
 `GET /api/health` on that URL must return `replayAvailable: true`. If someone later adds a Groq key in the Vercel project, Live becomes available. The disclosure must match whatever is actually configured. Never put a key in the repo, the video, or a screenshot.
 
@@ -103,7 +105,6 @@ The benchmark protocol and the measured minutes live in `benchmark/`, which this
 
 ```
 evidence-gate/
-├── CONTRACT.md                 # Frozen pipeline and file ownership
 ├── README.md                   # This file
 ├── package.json
 ├── vercel.json                 # Hobby, 60s API window
@@ -130,8 +131,6 @@ evidence-gate/
     ├── DEVPOST_SUBMISSION.md
     └── DEMO_VIDEO_SCRIPT.md
 ```
-
-`CONTRACT.md` is the source of truth if a path above and the working tree ever disagree.
 
 ## Submission map
 

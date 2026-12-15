@@ -39,7 +39,7 @@ Organizer docs list Mistral, Hugging Face, and Gemini as examples of free tools.
 
 ## 2. Build-time AI coding agents
 
-These wrote or edited repository files. They are **not** called when a founder or a judge runs Evidence Gate. No build-time key is in the deployed project.
+These wrote or edited repository files. They are **not** called when a founder or a judge runs FactSeal. No build-time key is in the deployed project.
 
 | Tool | Role in the build | Plan as used | Called at runtime? |
 | :--- | :--- | :--- | :--- |

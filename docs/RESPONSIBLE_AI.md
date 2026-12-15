@@ -1,6 +1,6 @@
 # Responsible AI
 
-Evidence Gate processes words a founder already has and asks them to rule on one hypothesis. It does not contact interviewees, score them as people, or take an action on their behalf. The public demo uses synthetic packs only.
+FactSeal processes words a founder already has and asks them to rule on one hypothesis. It does not contact interviewees, score them as people, or take an action on their behalf. The public demo uses synthetic packs only.
 
 This is the section the HETIC checklist asks for: data, privacy, limits, bias, and failure. The failure matrix in [`ARCHITECTURE.md`](ARCHITECTURE.md) is the operational version. This page is the one a founder should believe.
 

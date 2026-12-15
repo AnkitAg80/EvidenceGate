@@ -29,7 +29,7 @@ interface Detail extends FeedbackOptions {
   message: string;
 }
 
-const EVENT = "evidence-gate:feedback";
+const EVENT = "factseal:feedback";
 
 export function notify(message: string, options: FeedbackOptions = {}): void {
   if (typeof window === "undefined") return;

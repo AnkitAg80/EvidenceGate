@@ -2,8 +2,8 @@
 
 Paste the sections below into the English Devpost project page. Do not remove the bracketed placeholders. Replace them only with real values.
 
-- `[INSERT LIVE VERCEL URL]` — Hobby deploy with **no** Groq key, Replay working.
-- `[INSERT PUBLIC GITHUB URL]` — this repo, public, no `.env.local`.
+- `https://factseal.vercel.app/` — Hobby deploy with **no** Groq key, Replay working.
+- `https://github.com/AnkitAg80/EvidenceGate` — this repo, public, no `.env.local`.
 - `[INSERT YOUTUBE OR VIMEO URL]` — public, **≤ 3:00**, script in `DEMO_VIDEO_SCRIPT.md` (the script itself is ≤ 2:50).
 - `[INSERT MEASURED BENCHMARK TABLE]` — from `benchmark/benchmark_results.csv` after the protocol in `benchmark/TIME_SAVED_PROTOCOL.md` has been run. **If the CSV is empty, leave the placeholder. Do not type a minute count from memory.**
 
@@ -11,7 +11,7 @@ Paste the sections below into the English Devpost project page. Do not remove th
 
 ## Project name
 
-Evidence Gate
+FactSeal
 
 ## Tagline
 
@@ -19,7 +19,7 @@ Lock what you believe about a customer interview, then see how much of it was co
 
 ## Elevator pitch
 
-Evidence Gate is a two-call agent for one early-stage founder step: deciding whether 6–8 discovery interviews actually support a feature bet. You lock a prediction and a confidence before any result appears. A free Groq model extracts quotes and grades them as past behavior, workarounds, commitments, opinions, compliments, or hypotheticals. Deterministic code drops any quote that is not in the transcript, counts unique people so one loud voice is not a crowd, and a second free model argues against your hypothesis. Export stays locked until you choose Test next, Proceed (with a written reason), or Park, and you write what evidence would change your mind. Judges can run the whole path with zero API keys.
+FactSeal is a two-call agent for one early-stage founder step: deciding whether 6–8 discovery interviews actually support a feature bet. You lock a prediction and a confidence before any result appears. A free Groq model extracts quotes and grades them as past behavior, workarounds, commitments, opinions, compliments, or hypotheticals. Deterministic code drops any quote that is not in the transcript, counts unique people so one loud voice is not a crowd, and a second free model argues against your hypothesis. Export stays locked until you choose Test next, Proceed (with a written reason), or Park, and you write what evidence would change your mind. Judges can run the whole path with zero API keys.
 
 ## About — paste from here
 
@@ -29,7 +29,7 @@ Founders leave customer calls with a notebook full of “love it” and “we’
 
 ### What it does
 
-Evidence Gate runs one workflow:
+FactSeal runs one workflow:
 
 1. You enter one hypothesis, one segment, and the excerpts (or you load the synthetic pack `clinic-auto-reports`).
 2. You lock `survived` / `inconclusive` / `invalidated` and a confidence from 0 to 100. The board is still hidden.
@@ -47,10 +47,10 @@ An early-stage founder, including a student founder, who already has a handful o
 
 ### How to try it (free)
 
-- **Live judge link (no account, no key):** [INSERT LIVE VERCEL URL]
+- **Live judge link (no account, no key):** https://factseal.vercel.app/
 - Open the link, load **clinic-auto-reports**, stay on **Replay**, lock a prediction, turn on the dropped-quote demonstration, and try to export before you rule.
-- **Health check:** `[INSERT LIVE VERCEL URL]/api/health` returns `replayAvailable: true` and does not reveal secrets.
-- **Code:** [INSERT PUBLIC GITHUB URL]
+- **Health check:** `https://factseal.vercel.app/api/health` returns `replayAvailable: true` and does not reveal secrets.
+- **Code:** https://github.com/AnkitAg80/EvidenceGate
 - Local: `npm install`, `npm run dev`, do not set a key. Instructions are in `README.md`.
 - Optional live models: your own free Groq key in `.env.local` or in Vercel env. Do not add a payment method. Do not paste real personal data into the public URL.
 
@@ -114,8 +114,8 @@ Next.js, React, TypeScript, Tailwind CSS, Zod, Vitest, Groq free tier, OpenRoute
 
 ### Links
 
-- Try it: [INSERT LIVE VERCEL URL]
-- Source: [INSERT PUBLIC GITHUB URL]
+- Try it: https://factseal.vercel.app/
+- Source: https://github.com/AnkitAg80/EvidenceGate
 - Video: [INSERT YOUTUBE OR VIMEO URL]
 
 ---
