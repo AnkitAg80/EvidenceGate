@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { AnalyzeResponse, EvidenceGrade, VerifiedQuote } from "@/lib/types";
 import type { QuoteOverride } from "./app-types";
 import { notify } from "./feedback";
-import { playTick } from "./sound";
 import { Button, cn, EASE_OUT, GRADE_META, GRADE_ORDER, GradeTag, inputClass, Odometer, Panel, SIGNAL_META, STANCE_LABEL } from "./ui";
 
 type Filter =
@@ -43,7 +42,7 @@ export function EvidenceStage({
   onSetOverride: (entry: QuoteOverride) => void;
   onRemoveOverride: (quoteId: string) => void;
   activeQuoteId: string | null;
-  onSelectQuote: (id: string) => void;
+  onSelectQuote: (id: string | null) => void;
   onContinue: () => void;
   soundEnabled: boolean;
 }) {
@@ -81,34 +80,32 @@ export function EvidenceStage({
   const filterName = (f: Filter) =>
     f.kind === "grade" ? GRADE_META[f.grade].label : f.kind === "speaker" ? `person ${f.pid}` : (TABS.find((t) => t.kind === f.kind)?.label ?? "All");
 
+  const indexOf = new Map(quotes.map((q, i) => [q.id, i + 1]));
+
+  // Routine filtering gives no toast. If the selected quote is filtered out, clear the stale highlight.
   const pick = (f: Filter) => {
     setFilter(f);
-    playTick(soundEnabled);
-    const n = f.kind === "dropped" ? analysis.droppedQuotes.length : quotes.filter((q) => matches(q, f)).length;
-    notify(`Showing ${filterName(f).toLowerCase()}: ${n} ${f.kind === "dropped" ? "removed quote" : "quote"}${n === 1 ? "" : "s"}`, {
-      tone: f.kind === "dropped" ? "alert" : f.kind === "hard" ? "hard" : "neutral",
-      target: "ledger",
-      where: "Quote list",
-    });
+    const current = quotes.find((q) => q.id === activeQuoteId);
+    if (current && !matches(current, f)) onSelectQuote(null);
   };
 
-  const indexOf = new Map(quotes.map((q, i) => [q.id, i + 1]));
-  const selectQuote = (id: string) => {
-    onSelectQuote(id);
-    playTick(soundEnabled);
+  const scrollRow = (id: string) =>
+    window.requestAnimationFrame(() => document.getElementById(`row-${id}`)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+
+  const selectQuote = (id: string) => onSelectQuote(id);
+
+  // Clicking a highlight in the transcript selects the quote and brings its row into view on the left.
+  const selectFromReader = (id: string) => {
     const q = quotes.find((x) => x.id === id);
-    if (q) {
-      notify(`Quote ${qid(indexOf.get(id) ?? 0)} highlighted on line ${q.lineNumber} of ${q.excerptId}`, {
-        tone: GRADE_META[gradeOf(q)].hard ? "hard" : "neutral",
-        target: "reader",
-        where: "Transcript",
-      });
-    }
+    if (q && !matches(q, filter)) setFilter({ kind: "all" });
+    onSelectQuote(id);
+    window.setTimeout(() => scrollRow(id), 30);
   };
-
   return (
     <div className="grid gap-6">
       <Summary analysis={analysis} gradeOf={gradeOf} filter={filter} onFilter={pick} />
+
+      {analysis.droppedQuotes.length > 0 && <CaughtBanner analysis={analysis} onShow={() => pick({ kind: "dropped" })} />}
 
       {/* Split pane: fixed height on desktop, both sides scroll independently */}
       <div className="grid overflow-hidden rounded-md border border-rule bg-sheet lg:h-[calc(100vh-290px)] lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
@@ -202,7 +199,7 @@ export function EvidenceStage({
           </div>
         </section>
 
-        <Reader analysis={analysis} activeQuoteId={activeQuoteId} onSelectQuote={selectQuote} overrides={overrides} indexOf={indexOf} />
+        <Reader analysis={analysis} activeQuoteId={activeQuoteId} onSelectQuote={selectFromReader} overrides={overrides} indexOf={indexOf} />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -212,6 +209,44 @@ export function EvidenceStage({
         </Button>
       </div>
     </div>
+  );
+}
+
+// ===========================================================================
+function CaughtBanner({ analysis, onShow }: { analysis: AnalyzeResponse; onShow: () => void }) {
+  const n = analysis.droppedQuotes.length;
+  return (
+    <section
+      role="alert"
+      aria-label="Fabricated quotes caught"
+      className="rounded-md border-2 border-vermilion-ink bg-vermilion-soft px-5 py-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-[16px] font-semibold text-vermilion-ink">
+          <Ban className="h-5 w-5" aria-hidden="true" />
+          Caught: the AI made up {n === 1 ? "a quote" : `${n} quotes`} that no one said
+        </p>
+        <button type="button" onClick={onShow} className="text-[13px] font-semibold text-vermilion-ink underline underline-offset-4">
+          Show in quote list
+        </button>
+      </div>
+      <p className="mt-1 text-[14px] text-ink">
+        {n === 1 ? "It was" : "They were"} checked word for word against the transcripts, not found, and removed before scoring.
+      </p>
+      <ul className="mt-3 grid gap-2">
+        {analysis.droppedQuotes.map((d) => (
+          <li key={d.id} className="rounded-md border border-vermilion-ink/30 bg-sheet px-4 py-3">
+            <p className="text-[15px] leading-relaxed text-ink-soft line-through decoration-vermilion-ink decoration-2">“{d.claimedQuote}”</p>
+            <p className="mt-1 text-[13px] text-ink">
+              <span className="font-semibold text-vermilion-ink">
+                Claimed from {d.excerptId} ({d.participantId}):
+              </span>{" "}
+              {d.dropReason}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -229,7 +264,9 @@ function Summary({
 }) {
   const c = analysis.composition;
   const total = Math.max(analysis.verifiedQuotes.length, 1);
-  const hardPct = Math.round(c.hardEvidenceRatio * 100);
+  // Computed from the effective grades, so the founder's overrides update every number together.
+  const hardCount = analysis.verifiedQuotes.filter((q) => GRADE_META[gradeOf(q)].hard).length;
+  const hardPct = analysis.verifiedQuotes.length ? Math.round((hardCount / analysis.verifiedQuotes.length) * 100) : 0;
   const byGrade = GRADE_ORDER.map((g) => ({ grade: g, n: analysis.verifiedQuotes.filter((q) => gradeOf(q) === g).length })).filter((x) => x.n > 0);
   const people = useMemo(() => {
     const ex = new Map<string, number>();
@@ -247,7 +284,8 @@ function Summary({
           <Odometer value={hardPct} suffix="%" />
         </p>
         <p className="text-[14px] text-ink-soft">
-          {c.hardEvidenceCount} of {c.totalVerifiedQuotes} quotes describe something people actually did.
+          {hardCount} of {analysis.verifiedQuotes.length} quotes describe something people actually did.
+          {analysis.verifiedQuotes.some((q) => gradeOf(q) !== q.grade) && <span className="block text-[13px] text-graphite">Includes your grade changes.</span>}
         </p>
         <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden="true">
           {byGrade.map(({ grade, n }) => (
@@ -358,12 +396,15 @@ function LedgerRow({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
-      className={cn("border-b border-rule border-l-4 transition-colors", active ? "border-l-ink bg-yolk-soft" : "border-l-transparent hover:bg-paper")}
+      className={cn(
+        "border-b border-rule border-l-4 transition-colors",
+        active ? "border-l-ink bg-yolk-soft" : GRADE_META[grade].hard ? "border-l-teal-ink/60 bg-sheet hover:bg-paper" : "border-l-transparent bg-paper/70 hover:bg-paper",
+      )}
     >
       <button type="button" onClick={onSelect} aria-pressed={active} className="block w-full px-4 pt-3.5 pb-2 text-left">
         <span className="flex items-baseline gap-3">
           <span className="font-mono text-[13px] font-semibold text-graphite tnum">{`#${String(number).padStart(2, "0")}`}</span>
-          <span className="text-[15px] leading-relaxed text-ink">“{quote.quote}”</span>
+          <span className={cn("text-[15px] leading-relaxed", GRADE_META[grade].hard ? "font-medium text-ink" : "text-ink-soft")}>“{quote.quote}”</span>
         </span>
       </button>
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pl-[52px]">
@@ -419,7 +460,7 @@ function LedgerRow({
                     variant="quiet"
                     onClick={() => {
                       onRemoveOverride(quote.id);
-                      notify(`Quote #${String(number).padStart(2, "0")} set back to the AI grade: ${GRADE_META[quote.grade].label}`, { target: `row-${quote.id}`, where: "Quote list", noScroll: true });
+                      notify(`Quote #${String(number).padStart(2, "0")} set back to the AI grade: ${GRADE_META[quote.grade].label}`, { target: `row-${quote.id}`, where: "Quote list" });
                       setDraft(quote.grade);
                       setReason("");
                       setEditing(false);
@@ -434,7 +475,7 @@ function LedgerRow({
                   disabled={!reason.trim() || draft === quote.grade}
                   onClick={() => {
                     onSetOverride({ quoteId: quote.id, originalGrade: quote.grade, newGrade: draft, reason: reason.trim() });
-                    notify(`Quote #${String(number).padStart(2, "0")} changed from ${GRADE_META[quote.grade].label} to ${GRADE_META[draft].label}`, { tone: "belief", target: `row-${quote.id}`, where: "Quote list and brief", noScroll: true });
+                    notify(`Quote #${String(number).padStart(2, "0")} changed from ${GRADE_META[quote.grade].label} to ${GRADE_META[draft].label}`, { tone: "belief", target: `row-${quote.id}`, where: "Quote list and brief" });
                     setEditing(false);
                   }}
                 >
@@ -552,10 +593,20 @@ function Reader({
                   <mark
                     key={i}
                     data-quote-id={seg.quote.id}
+                    tabIndex={0}
+                    role="button"
+                    aria-pressed={seg.quote.id === activeQuoteId}
+                    aria-label={`Quote #${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")}: select in quote list`}
                     onClick={() => onSelectQuote(seg.quote!.id)}
-                    title={`Quote #${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")}, ${GRADE_META[seg.quote.grade].label}`}
+                    onKeyDown={(ev) => {
+                      if (ev.key === "Enter" || ev.key === " ") {
+                        ev.preventDefault();
+                        onSelectQuote(seg.quote!.id);
+                      }
+                    }}
+                    title={`Quote #${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")}, ${GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].label}`}
                     className={cn(
-                      "mark-span bg-transparent text-ink",
+                      "mark-span cursor-pointer bg-transparent text-ink",
                       GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].hard ? "mark-hard is-hard" : "mark-soft",
                       seg.quote.id === activeQuoteId && "mark-active",
                     )}

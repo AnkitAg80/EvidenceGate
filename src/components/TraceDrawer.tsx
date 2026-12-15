@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { AnalyzeResponse, PipelineStepTrace } from "@/lib/types";
+import type { AnalyzeResponse, PipelineStepTrace, RunMode } from "@/lib/types";
 import type { HealthInfo } from "./app-types";
 import { Button, cn, EASE_IN, EASE_OUT } from "./ui";
 
@@ -20,7 +20,13 @@ export function TraceDrawer({
   analysis,
   health,
   onReset,
+  mode,
+  onModeChange,
+  modeLocked,
 }: {
+  mode: RunMode;
+  onModeChange: (m: RunMode) => void;
+  modeLocked: boolean;
   open: boolean;
   onClose: () => void;
   analysis: AnalyzeResponse | null;
@@ -28,12 +34,30 @@ export function TraceDrawer({
   onReset: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !panelRef.current) return;
+      // Focus trap: keep Tab and Shift+Tab inside the drawer.
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -44,6 +68,7 @@ export function TraceDrawer({
       document.body.style.overflow = prev;
       window.clearTimeout(t);
       setConfirmReset(false);
+      opener?.focus?.();
     };
   }, [open, onClose]);
 
@@ -63,6 +88,7 @@ export function TraceDrawer({
             aria-hidden="true"
           />
           <motion.aside
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="trace-title"
@@ -84,6 +110,27 @@ export function TraceDrawer({
             </div>
 
             <div className="scroll-ledger flex-1 overflow-y-auto px-6 py-5">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-rule px-4 py-3">
+                <span>
+                  <span className="block text-[14px] font-semibold">Data source</span>
+                  <span className="block text-[13px] text-graphite">{modeLocked ? "Locked for this run. Start over to change it." : "Sample uses recorded runs. Live AI uses free models."}</span>
+                </span>
+                <span role="radiogroup" aria-label="Data source" className="flex rounded-md border border-rule-strong p-0.5">
+                  {(["replay", "live"] as RunMode[]).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === m}
+                      disabled={modeLocked}
+                      onClick={() => onModeChange(m)}
+                      className={cn("h-9 rounded px-3 text-[13px] font-semibold disabled:cursor-not-allowed", mode === m ? "bg-ink text-white" : "text-ink-soft hover:bg-vellum")}
+                    >
+                      {m === "replay" ? "Sample" : "Live AI"}
+                    </button>
+                  ))}
+                </span>
+              </div>
               {analysis ? (
                 <>
                   <p className="text-[14px]">

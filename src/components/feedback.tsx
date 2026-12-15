@@ -21,8 +21,10 @@ export interface FeedbackOptions {
   /** Plain-language location shown in the ticker, e.g. "Ledger" or "Seal checklist". */
   where?: string;
   tone?: FeedbackTone;
-  /** Skip scrolling the target into view. */
+  /** Deprecated: scrolling is now opt-in. Kept so older calls still type-check. */
   noScroll?: boolean;
+  /** Scroll the target into view if it is off screen. Off by default so the page never jumps. */
+  scroll?: boolean;
 }
 
 interface Detail extends FeedbackOptions {
@@ -50,14 +52,14 @@ const TONE_HAPTIC: Record<FeedbackTone, number | number[]> = {
   belief: 16,
 };
 
-function pulse(id: string, noScroll?: boolean) {
+function pulse(id: string, scroll?: boolean) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove("flash-target");
   void el.offsetWidth; // restart the animation if it is already running
   el.classList.add("flash-target");
   window.setTimeout(() => el.classList.remove("flash-target"), 950);
-  if (noScroll) return;
+  if (!scroll) return;
   const rect = el.getBoundingClientRect();
   const hidden = rect.bottom < 70 || rect.top > window.innerHeight - 40;
   if (hidden) {
@@ -85,7 +87,7 @@ export function FeedbackLayer({ hapticsEnabled }: { hapticsEnabled: boolean }) {
       timer.current = window.setTimeout(() => setNotice(null), 2800);
       if (detail.target) {
         // Two frames so the DOM reflects the state change before we pulse it.
-        window.requestAnimationFrame(() => window.requestAnimationFrame(() => pulse(detail.target!, detail.noScroll)));
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => pulse(detail.target!, detail.scroll)));
       }
     };
     window.addEventListener(EVENT, onNotify);
@@ -108,7 +110,7 @@ export function FeedbackLayer({ hapticsEnabled }: { hapticsEnabled: boolean }) {
               initial={{ opacity: 0, y: 14, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: EASE_OUT } }}
               exit={{ opacity: 0, y: 8, transition: { duration: 0.12, ease: EASE_IN } }}
-              className="flex max-w-[560px] flex-col items-stretch border-2 sm:flex-row border-ink bg-ink text-paper shadow-[6px_6px_0_0_rgb(37_49_34_/_0.25)]"
+              className="flex max-w-[560px] flex-col items-stretch overflow-hidden rounded-md border border-ink sm:flex-row bg-ink text-paper shadow-[0_8px_24px_-8px_rgb(37_49_34_/_0.35)]"
             >
               <span className={cn("h-1.5 shrink-0 sm:h-auto sm:w-2", TONE_BAR[notice.tone ?? "neutral"])} />
               <span className="px-4 py-3 text-[15px] font-medium leading-snug">{notice.message}</span>

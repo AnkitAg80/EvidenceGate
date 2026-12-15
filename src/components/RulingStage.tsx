@@ -80,49 +80,20 @@ export function RulingStage(props: RulingStageProps) {
   }, [analysis, decision, gate.missingReasons]);
 
   const was = useRef(gate.unlocked);
-  const pendingAction = useRef<string | null>(null);
-  const prevMet = useRef<Set<string> | null>(null);
-  const metKey = requirements.map((r) => (r.met ? "1" : "0")).join("");
 
   useEffect(() => {
     if (gate.unlocked && !ruledAt) onRuledAtChange(new Date().toISOString());
     if (!gate.unlocked && ruledAt) onRuledAtChange(null);
   }, [gate.unlocked, ruledAt, onRuledAtChange]);
 
-  // Report every change to the checklist: what happened, progress, and where to look.
+  // One milestone toast when the brief unlocks. The checklist itself updates in place (aria-live), with no toasts per field.
   useEffect(() => {
-    const met = new Set(requirements.filter((r) => r.met).map((r) => r.text));
-    const done = met.size;
-    const total = requirements.length;
-    const previous = prevMet.current;
-    prevMet.current = met;
-    const pending = pendingAction.current;
-    pendingAction.current = null;
     const justUnlocked = gate.unlocked && !was.current;
-    const justLocked = !gate.unlocked && was.current;
     was.current = gate.unlocked;
-    if (!previous) return;
-
-    if (justUnlocked) {
-      playUnlock(soundEnabled);
-      notify("Done: your decision brief is ready to copy or download", { tone: "hard", target: "brief-panel", where: "Decision brief" });
-      return;
-    }
-    if (justLocked) {
-      notify(`Brief locked again: ${requirements.find((r) => !r.met)?.text ?? "an item is missing"}`, { tone: "alert", target: "seal-checklist", where: "Checklist" });
-      return;
-    }
-    const newlyMet = [...met].find((t) => !previous.has(t));
-    const newlyUnmet = [...previous].find((t) => !met.has(t) && requirements.some((r) => r.text === t));
-    if (pending) {
-      notify(`${pending}. ${done} of ${total} items done`, { tone: "belief", target: "seal-checklist", where: "Checklist", noScroll: true });
-    } else if (newlyMet) {
-      notify(`Done: ${newlyMet.replace(/\.$/, "")} (${done} of ${total})`, { tone: "hard", target: "seal-checklist", where: "Checklist", noScroll: true });
-    } else if (newlyUnmet) {
-      notify(`Needed again: ${newlyUnmet.replace(/\.$/, "")}`, { tone: "alert", target: "seal-checklist", where: "Checklist", noScroll: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [metKey, decision, challengedAssumptionIds.join(","), gate.unlocked, requirements.length]);
+    if (!justUnlocked) return;
+    playUnlock(soundEnabled);
+    notify("Done: your decision brief is ready to copy or download", { tone: "hard", target: "brief-panel", where: "Decision brief" });
+  }, [gate.unlocked, soundEnabled]);
 
   const ruling: FounderRuling | null =
     gate.unlocked && decision
@@ -169,11 +140,7 @@ export function RulingStage(props: RulingStageProps) {
                         type="radio"
                         name="decision"
                         checked={selected}
-                        onChange={() => {
-                          pendingAction.current = `Outcome set to ${label}`;
-                          onDecisionChange(id);
-                          playTick(soundEnabled);
-                        }}
+                        onChange={() => onDecisionChange(id)}
                         className="h-4 w-4 accent-[#253122]"
                       />
                       <span className="text-[15px] font-semibold">{label}</span>
@@ -202,10 +169,7 @@ export function RulingStage(props: RulingStageProps) {
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => {
-                        pendingAction.current = `Assumption ${i + 1} ${checked ? "unmarked" : "marked as reviewed"}`;
-                        onToggleAssumption(a.id);
-                      }}
+                      onChange={() => onToggleAssumption(a.id)}
                       className="mt-1 h-4 w-4 shrink-0 accent-[#006b63]"
                     />
                     <span className={cn("text-[15px] leading-snug", checked ? "text-ink" : "text-ink-soft")}>
@@ -307,7 +271,23 @@ function Brief({
       </div>
 
       {!unlocked && (
-        <div id="seal-checklist" className="px-6 py-5">
+        <div className="relative">
+          {/* A blurred placeholder brief behind fluted glass: shows what you will get, without readable content. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none overflow-hidden px-6 py-5 font-mono text-[13px] leading-[1.75] text-ink/70 blur-[2px]">
+            <p className="font-semibold"># Decision brief</p>
+            <p>Hypothesis: {analysis.hypothesis.slice(0, 90)}</p>
+            <p>Decision: ________ · Signed by ________</p>
+            <p>## Verified evidence ({analysis.verifiedQuotes.length} quotes)</p>
+            {analysis.verifiedQuotes.slice(0, 6).map((q) => (
+              <p key={q.id} className="truncate">- “{q.quote}”</p>
+            ))}
+            <p>## Case against</p>
+            <p className="truncate">{analysis.devilsAdvocate.strongestCounterCase}</p>
+            <p>## Next test</p>
+            <p className="truncate">{analysis.devilsAdvocate.disconfirmingExperiment.title}</p>
+          </div>
+          <div aria-hidden="true" className="fluted-glass pointer-events-none absolute inset-0" />
+        <div id="seal-checklist" className="relative px-6 py-5">
           <p className="text-[15px] font-semibold">To unlock the brief</p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-vellum" aria-hidden="true">
             <motion.div className="h-full origin-left rounded-full bg-teal-ink" animate={{ scaleX: requirements.length ? done / requirements.length : 0 }} transition={SPRING} />
@@ -329,24 +309,25 @@ function Brief({
             The brief includes your decision, the verified quotes, any grades you changed, the counter-argument, and the next test.
           </p>
         </div>
+        </div>
       )}
 
       <AnimatePresence>
         {unlocked && markdown && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+          <motion.div initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ duration: 0.25, ease: EASE_OUT }}>
             <div id="brief-actions" className="flex flex-wrap gap-2 border-b border-rule px-6 py-3">
               <Button
                 size="sm"
-                variant="ink"
+                variant="yolk"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(markdown);
                     setCopied(true);
                     playTick(soundEnabled);
-                    notify("Decision brief copied to the clipboard", { tone: "hard", target: "brief-actions", where: "Clipboard", noScroll: true });
+                    notify("Decision brief copied to the clipboard", { tone: "hard", target: "brief-actions", where: "Clipboard" });
                     window.setTimeout(() => setCopied(false), 1600);
                   } catch {
-                    notify("Copy failed. Use Download instead", { tone: "alert", target: "brief-actions", where: "Decision brief", noScroll: true });
+                    notify("Copy failed. Use Download instead", { tone: "alert", target: "brief-actions", where: "Decision brief" });
                   }
                 }}
               >
@@ -376,10 +357,7 @@ function Brief({
                 className={cn("ml-auto", confirmReset && "text-vermilion-ink")}
                 onClick={() => {
                   if (confirmReset) onReset();
-                  else {
-                    setConfirmReset(true);
-                    notify("Press “Start over” again within 3 seconds to clear this session", { tone: "alert", target: "brief-actions", where: "Decision brief", noScroll: true });
-                  }
+                  else setConfirmReset(true);
                 }}
               >
                 <RotateCcw className="h-4 w-4" /> {confirmReset ? "Confirm start over" : "Start over"}

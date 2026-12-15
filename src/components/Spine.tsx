@@ -19,7 +19,8 @@ export interface SpineProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onOpenTrace: () => void;
-  dossierId: string;
+  /** null before the first run. */
+  run: { replay: boolean; calls: number; tokens: number } | null;
 }
 
 function Mark() {
@@ -32,7 +33,7 @@ function Mark() {
 
 /** Left navigation on desktop, compact top bar on mobile. */
 export function Spine(props: SpineProps) {
-  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace } = props;
+  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace, run } = props;
   const liveReady = Boolean(health?.runtimeProviders?.groqConfigured || health?.runtimeProviders?.openrouterConfigured);
 
   return (
@@ -67,14 +68,14 @@ export function Spine(props: SpineProps) {
                     <span
                       className={cn(
                         "relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold",
-                        active ? "bg-yolk text-ink" : done[item.id] ? "bg-teal text-white" : reachable ? "bg-white/15 text-white" : "bg-white/[0.07] text-white/50",
+                        active ? "bg-yolk text-ink" : done[item.id] ? "bg-teal text-white" : reachable ? "bg-white/15 text-white" : "bg-white/[0.1] text-white/70",
                       )}
                     >
                       {done[item.id] && !active ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : !reachable ? <Lock className="h-3 w-3" /> : index + 1}
                     </span>
                     <span className="relative">
-                      <span className={cn("block text-[15px] font-semibold", reachable ? "text-white" : "text-white/55")}>{item.label}</span>
-                      <span className={cn("block text-[13px] leading-snug", active ? "text-white/80" : "text-white/60")}>{captions[item.id]}</span>
+                      <span className={cn("block text-[15px] font-semibold", reachable ? "text-white" : "text-white/70")}>{item.label}</span>
+                      <span className={cn("block text-[13px] leading-snug", active ? "text-white/85" : "text-white/70")}>{captions[item.id]}</span>
                     </span>
                   </button>
                 </li>
@@ -134,12 +135,12 @@ export function Spine(props: SpineProps) {
       </aside>
 
       {/* mobile */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 bg-ink px-3 text-white lg:hidden">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 bg-ink px-3 text-white lg:hidden">
         <button type="button" onClick={() => onNavigate("predict")} aria-label="Evidence Gate, go to step 1" className="flex items-center gap-2">
           <Mark />
-          <span className="text-[15px] font-semibold">Evidence Gate</span>
+          <span className="hidden text-[15px] font-semibold min-[420px]:inline">Evidence Gate</span>
         </button>
-        <ol className="flex items-center gap-1">
+        <ol className="flex items-center gap-0.5">
           {STAGES.map((item, index) => {
             const reachable = index === 0 || hasAnalysis;
             const active = item.id === stage;
@@ -152,8 +153,8 @@ export function Spine(props: SpineProps) {
                   aria-label={`Step ${index + 1}: ${item.label}`}
                   aria-current={active ? "step" : undefined}
                   className={cn(
-                    "grid h-8 w-8 place-items-center rounded-full text-[13px] font-semibold",
-                    active ? "bg-yolk text-ink" : done[item.id] ? "bg-teal text-white" : reachable ? "bg-white/15" : "bg-white/[0.07] text-white/50",
+                    "grid h-11 w-11 place-items-center rounded-full text-[14px] font-semibold",
+                    active ? "bg-yolk text-ink" : done[item.id] ? "bg-teal text-white" : reachable ? "bg-white/15" : "bg-white/[0.1] text-white/70",
                   )}
                 >
                   {index + 1}
@@ -163,14 +164,30 @@ export function Spine(props: SpineProps) {
           })}
         </ol>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={onToggleSound} aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"} className="grid h-9 w-9 place-items-center rounded-md">
+          <button type="button" onClick={onToggleSound} aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"} className="grid h-11 w-11 place-items-center rounded-md">
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={onOpenTrace} aria-label="How this was checked" className="grid h-9 w-9 place-items-center rounded-md border border-white/25">
+          <button type="button" onClick={onOpenTrace} aria-label="Data source (Sample or Live) and how this was checked" className="grid h-11 w-11 place-items-center rounded-md border border-white/25">
             <FileSearch className="h-4 w-4" />
           </button>
         </div>
       </header>
     </>
+  );
+}
+
+/** Always-visible cost and honesty status (Equal Access AI policy). */
+export function RunPill({ run, className }: { run: SpineProps["run"]; className?: string }) {
+  return (
+    <div className={cn("grid gap-1 rounded-md bg-white/[0.07] px-3 py-2.5", className)}>
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[14px] font-semibold text-white">$0.00</span>
+        <span className="text-[13px] text-white/80">
+          {run ? `· ${run.calls} AI call${run.calls === 1 ? "" : "s"} · ${run.tokens.toLocaleString()} tokens` : "· max 2 free AI calls per run"}
+        </span>
+      </span>
+      {run?.replay && <span className="w-fit rounded bg-yolk px-1.5 py-0.5 text-[12px] font-semibold text-ink">Recorded replay, not live AI</span>}
+      {run && !run.replay && <span className="w-fit rounded bg-teal px-1.5 py-0.5 text-[12px] font-semibold text-white">Live AI run</span>}
+    </div>
   );
 }

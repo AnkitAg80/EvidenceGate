@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, History, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_FIXTURE_ID, FIXTURE_PACKS } from "@/data/fixtures";
 import { canUnlockExport } from "@/lib/export";
@@ -23,7 +23,7 @@ import { playLock } from "./sound";
 import { Spine } from "./Spine";
 import { TraceDrawer } from "./TraceDrawer";
 import { FeedbackLayer, notify } from "./feedback";
-import { Button, MaskRise, PREDICTION_LABEL, SIGNAL_META } from "./ui";
+import { Button, GRADE_META, MaskRise, PREDICTION_LABEL } from "./ui";
 
 const STORAGE_KEY = "evidence-gate:arena-kiro:v1";
 
@@ -57,6 +57,7 @@ interface PersistedSession {
   excerpts: InterviewExcerpt[];
   prediction: PreCommitmentPrediction | null;
   confidence: number;
+  confidenceTouched?: boolean;
   simulateHallucination: boolean;
   analysis: AnalyzeResponse | null;
   activeQuoteId: string | null;
@@ -85,17 +86,19 @@ export function EvidenceGateApp() {
   const [mode, setMode] = useState<RunMode>("replay");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [selectedFixtureId, setSelectedFixtureId] = useState<string | undefined>(initial.id);
+  const [lastPackId, setLastPackId] = useState<string>(initial.id);
   const [hypothesis, setHypothesis] = useState(initial.hypothesis);
   const [targetSegment, setTargetSegment] = useState(initial.targetSegment);
   const [whatWouldProveMeWrong, setWhatWouldProveMeWrong] = useState(initial.whatWouldProveMeWrong);
   const [excerpts, setExcerpts] = useState<InterviewExcerpt[]>(initial.excerpts);
   const [activeExcerptIndex, setActiveExcerptIndex] = useState(0);
-  const [prediction, setPrediction] = useState<PreCommitmentPrediction | null>("survived");
-  const [confidence, setConfidence] = useState(80);
+  const [prediction, setPrediction] = useState<PreCommitmentPrediction | null>(null);
+  const [confidence, setConfidence] = useState(50);
+  const [confidenceTouched, setConfidenceTouched] = useState(false);
+  const [restored, setRestored] = useState(false);
   const [simulateHallucination, setSimulateHallucination] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
-  const [pipelineStep, setPipelineStep] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
 
@@ -109,7 +112,6 @@ export function EvidenceGateApp() {
   const [founderName, setFounderName] = useState("");
   const [ruledAt, setRuledAt] = useState<string | null>(null);
 
-  const timerRef = useRef<number | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstStage = useRef(true);
 
@@ -119,7 +121,7 @@ export function EvidenceGateApp() {
       firstStage.current = false;
       return;
     }
-    const t = window.setTimeout(() => titleRef.current?.focus({ preventScroll: true }), 360);
+    const t = window.setTimeout(() => titleRef.current?.focus({ preventScroll: true }), 220);
     return () => window.clearTimeout(t);
   }, [stage]);
 
@@ -132,12 +134,14 @@ export function EvidenceGateApp() {
         if (s.mode === "live" || s.mode === "replay") setMode(s.mode);
         if (typeof s.soundEnabled === "boolean") setSoundEnabled(s.soundEnabled);
         if (typeof s.selectedFixtureId === "string" || s.selectedFixtureId === undefined) setSelectedFixtureId(s.selectedFixtureId);
+        if (typeof s.selectedFixtureId === "string") setLastPackId(s.selectedFixtureId);
         if (typeof s.hypothesis === "string") setHypothesis(s.hypothesis);
         if (typeof s.targetSegment === "string") setTargetSegment(s.targetSegment);
         if (typeof s.whatWouldProveMeWrong === "string") setWhatWouldProveMeWrong(s.whatWouldProveMeWrong);
         if (Array.isArray(s.excerpts) && s.excerpts.length) setExcerpts(s.excerpts);
         if (s.prediction === null || s.prediction === "survived" || s.prediction === "inconclusive" || s.prediction === "invalidated") setPrediction(s.prediction);
         if (typeof s.confidence === "number") setConfidence(s.confidence);
+        if (typeof s.confidenceTouched === "boolean") setConfidenceTouched(s.confidenceTouched);
         if (typeof s.simulateHallucination === "boolean") setSimulateHallucination(s.simulateHallucination);
         if (s.analysis && Array.isArray(s.analysis.verifiedQuotes)) setAnalysis(s.analysis);
         if (typeof s.activeQuoteId === "string") setActiveQuoteId(s.activeQuoteId);
@@ -150,6 +154,8 @@ export function EvidenceGateApp() {
         if (typeof s.founderName === "string") setFounderName(s.founderName);
         if (typeof s.ruledAt === "string") setRuledAt(s.ruledAt);
         if (s.stage && STAGES.some((x) => x.id === s.stage) && (s.stage === "predict" || s.analysis)) setStage(s.stage);
+        // Never reopen an old session silently: show a banner with a one-click "Start fresh".
+        if (s.analysis || s.prediction || s.selectedFixtureId !== DEFAULT_FIXTURE_ID) setRestored(true);
       }
     } catch {
       // Ignore malformed storage.
@@ -164,9 +170,8 @@ export function EvidenceGateApp() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data: HealthInfo | null) => {
         if (!alive || !data) return;
+        // Live AI is offered, never switched on automatically. First visits start on the recorded sample.
         setHealth(data);
-        const saved = Boolean(window.localStorage.getItem(STORAGE_KEY));
-        if (!saved && (data.runtimeProviders?.groqConfigured || data.runtimeProviders?.openrouterConfigured)) setMode("live");
       })
       .catch(() => {});
     return () => {
@@ -177,7 +182,7 @@ export function EvidenceGateApp() {
   useEffect(() => {
     if (!hydrated) return;
     const payload: PersistedSession = {
-      stage, mode, soundEnabled, selectedFixtureId, hypothesis, targetSegment, whatWouldProveMeWrong, excerpts, prediction, confidence,
+      stage, mode, soundEnabled, selectedFixtureId, hypothesis, targetSegment, whatWouldProveMeWrong, excerpts, prediction, confidence, confidenceTouched,
       simulateHallucination, analysis, activeQuoteId, quoteOverrides, decision, challengedAssumptionIds, falsificationCondition, rationale,
       overrideJustification, founderName, ruledAt,
     };
@@ -187,17 +192,10 @@ export function EvidenceGateApp() {
       // Ignore quota errors.
     }
   }, [
-    hydrated, stage, mode, soundEnabled, selectedFixtureId, hypothesis, targetSegment, whatWouldProveMeWrong, excerpts, prediction, confidence,
+    hydrated, stage, mode, soundEnabled, selectedFixtureId, hypothesis, targetSegment, whatWouldProveMeWrong, excerpts, prediction, confidence, confidenceTouched,
     simulateHallucination, analysis, activeQuoteId, quoteOverrides, decision, challengedAssumptionIds, falsificationCondition, rationale,
     overrideJustification, founderName, ruledAt,
   ]);
-
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    },
-    [],
-  );
 
   // ------------------------------------------------------------ navigation
   const goTo = useCallback(
@@ -226,9 +224,9 @@ export function EvidenceGateApp() {
     setRuledAt(null);
   };
 
-  const selectPack = (pack: FixturePack, silent = false) => {
-    if (!silent) notify(`Loaded "${pack.title}": hypothesis and ${pack.excerpts.length} interviews filled in`, { target: "case-file", where: "Interview set", noScroll: true });
+  const selectPack = (pack: FixturePack) => {
     setSelectedFixtureId(pack.id);
+    setLastPackId(pack.id);
     setHypothesis(pack.hypothesis);
     setTargetSegment(pack.targetSegment);
     setWhatWouldProveMeWrong(pack.whatWouldProveMeWrong);
@@ -250,10 +248,8 @@ export function EvidenceGateApp() {
     }
     setErrorMessage(null);
     setIsLoading(true);
-    setPipelineStep(0);
+    setRestored(false);
     playLock(soundEnabled);
-    notify(`Prediction saved: ${confidence}% (${PREDICTION_LABEL[prediction].toLowerCase()}). Analysing the interviews`, { tone: "belief", target: "pipeline", where: "Your prediction" });
-    timerRef.current = window.setInterval(() => setPipelineStep((s) => Math.min(s + 1, 3)), 800);
 
     const body: AnalyzeRequest = {
       hypothesis: hypothesis.trim(),
@@ -278,18 +274,13 @@ export function EvidenceGateApp() {
       const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = (await res.json()) as AnalyzeResponse & { error?: string };
       if (!res.ok) throw new Error(data.error || `Analysis failed (HTTP ${res.status}).`);
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-      timerRef.current = null;
-      setPipelineStep(4);
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      await new Promise((r) => window.setTimeout(r, reduce ? 0 : 380));
       clearRuling();
       setAnalysis(data);
       setActiveQuoteId(data.verifiedQuotes[0]?.id ?? null);
       setDirection(1);
       setStage("evidence");
       window.scrollTo({ top: 0, behavior: "smooth" });
-      notify(`Analysis done: ${data.composition.totalVerifiedQuotes} quotes checked, ${data.composition.droppedQuoteCount} fake quote(s) removed`, {
+      notify(`Analysis done: ${data.composition.totalVerifiedQuotes} quotes checked, ${data.composition.droppedQuoteCount} made-up quote(s) removed`, {
         tone: data.composition.droppedQuoteCount ? "alert" : "hard",
         where: "Step 2",
       });
@@ -298,8 +289,6 @@ export function EvidenceGateApp() {
       setErrorMessage(message);
       notify(`Analysis failed: ${message}`, { tone: "alert", target: "belief-plate", where: "Your prediction" });
     } finally {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-      timerRef.current = null;
       setIsLoading(false);
     }
   };
@@ -310,7 +299,6 @@ export function EvidenceGateApp() {
     setErrorMessage(null);
     setDirection(-1);
     setStage("predict");
-    notify("New analysis started. You can edit the inputs again", { target: "case-file", where: "Step 1" });
   };
 
   const resetSession = () => {
@@ -319,9 +307,12 @@ export function EvidenceGateApp() {
     } catch {
       // ignore
     }
-    selectPack(defaultPack(), true);
-    setPrediction("survived");
-    setConfidence(80);
+    selectPack(defaultPack());
+    setMode("replay");
+    setPrediction(null);
+    setConfidence(50);
+    setConfidenceTouched(false);
+    setRestored(false);
     setSimulateHallucination(false);
     setAnalysis(null);
     clearRuling();
@@ -329,7 +320,7 @@ export function EvidenceGateApp() {
     setDirection(-1);
     setStage("predict");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    notify("Session cleared. The default sample is loaded", { tone: "alert", where: "Step 1" });
+    notify("Session reset. Starting fresh with the default sample", { tone: "alert", where: "Step 1" });
   };
 
   const toggleAssumption = useCallback((id: string) => {
@@ -342,7 +333,9 @@ export function EvidenceGateApp() {
   const exportUnlocked = analysis
     ? canUnlockExport(analysis, { decision: decision ?? undefined, challengedAssumptionIds, falsificationCondition, rationale, overrideJustification, founderName }).unlocked
     : false;
-  const hardPct = analysis ? Math.round(analysis.composition.hardEvidenceRatio * 100) : 0;
+  const overrideMap = new Map(quoteOverrides.map((o) => [o.quoteId, o.newGrade]));
+  const effHard = analysis ? analysis.verifiedQuotes.filter((q) => GRADE_META[overrideMap.get(q.id) ?? q.grade].hard).length : 0;
+  const hardPct = analysis && analysis.verifiedQuotes.length ? Math.round((effHard / analysis.verifiedQuotes.length) * 100) : 0;
   const captions: Record<StageId, string> = {
     predict: analysis
       ? `Saved: ${analysis.calibration.lockedConfidence}% ${PREDICTION_LABEL[analysis.calibration.lockedPrediction].toLowerCase()}`
@@ -350,7 +343,9 @@ export function EvidenceGateApp() {
         ? `Draft: ${confidence}% ${PREDICTION_LABEL[prediction].toLowerCase()}`
         : "Not started",
     evidence: analysis ? `${analysis.composition.totalVerifiedQuotes} quotes checked, ${analysis.composition.droppedQuoteCount} removed` : "After your prediction",
-    calibration: analysis ? `Gap of ${Math.abs(analysis.calibration.lockedConfidence - hardPct)} points · ${SIGNAL_META[analysis.calibration.evidenceSignal].label.toLowerCase()} evidence` : "After your prediction",
+    calibration: analysis
+      ? `${PREDICTION_LABEL[analysis.calibration.lockedPrediction]} · ${analysis.calibration.lockedConfidence}% sure vs ${hardPct}% hard quotes`
+      : "After your prediction",
     ruling: analysis ? (exportUnlocked ? "Signed, brief ready" : "Brief locked until signed") : "After your prediction",
   };
   const done: Record<StageId, boolean> = {
@@ -359,7 +354,11 @@ export function EvidenceGateApp() {
     calibration: Boolean(analysis) && stageIndex > 2,
     ruling: exportUnlocked,
   };
-  const dossierId = analysis ? analysis.runId.replace(/^replay-/, "").slice(0, 14) : "draft";
+  const run = analysis
+    ? { replay: analysis.isRecordedReplay, calls: analysis.usage.totalLlmCalls, tokens: analysis.usage.totalInputTokens + analysis.usage.totalOutputTokens }
+    : null;
+  const liveReady = Boolean(health?.runtimeProviders?.groqConfigured || health?.runtimeProviders?.openrouterConfigured);
+  const lastPack = FIXTURE_PACKS.find((p) => p.id === lastPackId) ?? defaultPack();
   const copy = STAGE_COPY[stage];
   const current = STAGES[stageIndex];
 
@@ -376,39 +375,52 @@ export function EvidenceGateApp() {
           done={done}
           onNavigate={goTo}
           mode={mode}
-          onModeChange={(m) => {
-            setMode(m);
-            notify(m === "live" ? "Data source: Live AI (free models)" : "Data source: sample recordings", { where: "Sidebar" });
-          }}
+          onModeChange={setMode}
           modeLocked={Boolean(analysis) || isLoading}
           health={health}
           soundEnabled={soundEnabled}
-          onToggleSound={() => {
-            setSoundEnabled((s) => !s);
-            notify(soundEnabled ? "Sound and haptics off" : "Sound and haptics on", { where: "Sidebar" });
-          }}
+          onToggleSound={() => setSoundEnabled((s) => !s)}
           onOpenTrace={() => setTraceOpen(true)}
-          dossierId={dossierId}
+          run={run}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <main id="stage-content" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1240px] flex-1 overflow-x-hidden px-4 pt-8 pb-16 sm:px-8 lg:px-10 lg:pt-10">
+          <main id="stage-content" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1240px] flex-1 overflow-x-clip px-4 pt-8 pb-16 sm:px-8 lg:px-10 lg:pt-10">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 key={stage}
                 custom={direction}
                 variants={{
                   enter: (d: number) => ({ opacity: 0, y: d * 18 }),
-                  center: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
-                  exit: (d: number) => ({ opacity: 0, y: d * -12, transition: { duration: 0.14, ease: [0.7, 0, 0.84, 0] } }),
+                  center: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } },
+                  exit: (d: number) => ({ opacity: 0, y: d * -8, transition: { duration: 0.1, ease: [0.7, 0, 0.84, 0] } }),
                 }}
                 initial="enter"
                 animate="center"
                 exit="exit"
               >
+                {restored && (
+                  <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-rule-strong bg-sheet px-4 py-3">
+                    <p className="flex items-center gap-2 text-[14px] text-ink">
+                      <History className="h-4 w-4 text-graphite" aria-hidden="true" />
+                      Your previous session in this browser was reopened.
+                    </p>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="quiet" onClick={() => setRestored(false)}>
+                        Keep going
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={resetSession}>
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" /> Start fresh
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 <header className="mb-8 border-b border-rule pb-6">
-                  <p className="text-[13px] font-semibold text-graphite">
+                  <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-graphite">
                     Step {stageIndex + 1} of 4 · {current.label}
+                    {analysis?.isRecordedReplay && stage !== "predict" && (
+                      <span className="rounded border border-yolk-ink/40 bg-yolk-soft px-2 py-0.5 text-[12px] font-semibold text-yolk-ink">Recorded Replay — Not Live AI</span>
+                    )}
                   </p>
                   <h1 ref={titleRef} tabIndex={-1} className="mt-1 max-w-4xl text-[28px] font-semibold leading-tight tracking-[-0.01em] outline-none">
                     <MaskRise text={copy.title} />
@@ -443,13 +455,20 @@ export function EvidenceGateApp() {
                     prediction={prediction}
                     onPredictionChange={setPrediction}
                     confidence={confidence}
-                    onConfidenceChange={setConfidence}
+                    confidenceTouched={confidenceTouched}
+                    onConfidenceChange={(v) => {
+                      setConfidence(v);
+                      setConfidenceTouched(true);
+                    }}
                     simulateHallucination={simulateHallucination}
                     onSimulateHallucinationChange={setSimulateHallucination}
                     mode={mode}
+                    liveReady={liveReady}
+                    onSwitchToLive={() => setMode("live")}
+                    lastPackTitle={lastPack.title}
+                    onResetToSample={() => selectPack(lastPack)}
                     analysis={analysis}
                     isLoading={isLoading}
-                    pipelineStep={pipelineStep}
                     errorMessage={errorMessage}
                     onRun={runAudit}
                     onStartNewRun={startNewRun}
@@ -474,13 +493,12 @@ export function EvidenceGateApp() {
                 {stage === "calibration" && analysis && (
                   <CalibrationStage
                     analysis={analysis}
+                    quoteOverrides={quoteOverrides}
                     challengedAssumptionIds={challengedAssumptionIds}
                     onToggleAssumption={toggleAssumption}
                     onJumpToQuote={(id) => {
                       setActiveQuoteId(id);
                       goTo("evidence");
-                      const q = analysis.verifiedQuotes.find((x) => x.id === id);
-                      if (q) window.setTimeout(() => notify(`Quote marked on line ${q.lineNumber} of ${q.excerptId}`, { target: "reader", where: "Transcript" }), 450);
                     }}
                     onContinue={() => goTo("ruling")}
                     soundEnabled={soundEnabled}
@@ -530,7 +548,7 @@ export function EvidenceGateApp() {
         </div>
 
         <FeedbackLayer hapticsEnabled={soundEnabled} />
-        <TraceDrawer open={traceOpen} onClose={closeTrace} analysis={analysis} health={health} onReset={resetSession} />
+        <TraceDrawer mode={mode} onModeChange={setMode} modeLocked={Boolean(analysis) || isLoading} open={traceOpen} onClose={closeTrace} analysis={analysis} health={health} onReset={resetSession} />
       </div>
     </MotionConfig>
   );

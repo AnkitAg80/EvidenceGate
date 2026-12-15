@@ -64,7 +64,7 @@ export const Button = forwardRef<
 >(function Button({ variant = "outline", size = "md", className, ...props }, ref) {
   const variants: Record<Variant, string> = {
     ink: "bg-ink text-white hover:bg-[#33432f] disabled:bg-ink/30",
-    yolk: "bg-ink text-white hover:bg-[#33432f] disabled:bg-ink/30",
+    yolk: "bg-yolk text-ink shadow-[inset_0_0_0_1px_rgb(37_49_34_/_0.35)] hover:bg-[#ffe53d] disabled:bg-yolk/40 disabled:text-ink/45",
     vermilion: "bg-vermilion-ink text-white hover:bg-[#9c2e0f] disabled:bg-vermilion-ink/30",
     outline: "border border-rule-strong bg-sheet text-ink hover:border-ink hover:bg-vellum disabled:text-ink/35 disabled:hover:bg-sheet",
     quiet: "text-ink-soft hover:bg-vellum hover:text-ink disabled:text-ink/30",

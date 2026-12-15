@@ -2,32 +2,15 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowRight, ArrowUpRight, Check, FlaskConical } from "lucide-react";
-import { useState } from "react";
-import type { AnalyzeResponse } from "@/lib/types";
-import { notify } from "./feedback";
+import { useMemo, useState } from "react";
+import type { AnalyzeResponse, EvidenceGrade } from "@/lib/types";
+import type { QuoteOverride } from "./app-types";
 import { playToggle } from "./sound";
 import { Button, cn, EASE_OUT, GRADE_META, Odometer, Panel, PREDICTION_LABEL, SectionTitle, SIGNAL_META } from "./ui";
 
-function Bar({ label, value, tone }: { label: string; value: number; tone: string }) {
-  return (
-    <div className="grid grid-cols-[minmax(0,10rem)_1fr_3.5rem] items-center gap-3">
-      <span className="text-[14px] text-ink-soft">{label}</span>
-      <span className="h-3 overflow-hidden rounded-full bg-vellum">
-        <motion.span
-          className={cn("block h-full origin-left rounded-full", tone)}
-          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.7, ease: EASE_OUT }}
-        />
-      </span>
-      <span className="text-right text-[14px] font-semibold tnum">{value}%</span>
-    </div>
-  );
-}
-
 export function CalibrationStage({
   analysis,
+  quoteOverrides,
   challengedAssumptionIds,
   onToggleAssumption,
   onJumpToQuote,
@@ -35,6 +18,7 @@ export function CalibrationStage({
   soundEnabled,
 }: {
   analysis: AnalyzeResponse;
+  quoteOverrides: QuoteOverride[];
   challengedAssumptionIds: string[];
   onToggleAssumption: (id: string) => void;
   onJumpToQuote: (quoteId: string) => void;
@@ -42,66 +26,66 @@ export function CalibrationStage({
   soundEnabled: boolean;
 }) {
   const cal = analysis.calibration;
-  const hardPct = Math.round(analysis.composition.hardEvidenceRatio * 100);
-  const gap = cal.lockedConfidence - hardPct;
+  const overrides = useMemo(() => new Map(quoteOverrides.map((o) => [o.quoteId, o.newGrade])), [quoteOverrides]);
+  const gradeOf = (id: string, grade: EvidenceGrade): EvidenceGrade => overrides.get(id) ?? grade;
+  const total = analysis.verifiedQuotes.length;
+  const hardCount = analysis.verifiedQuotes.filter((q) => GRADE_META[gradeOf(q.id, q.grade)].hard).length;
+  const hardPct = total ? Math.round((hardCount / total) * 100) : 0;
+  const edited = analysis.verifiedQuotes.some((q) => overrides.has(q.id) && overrides.get(q.id) !== q.grade);
   const signal = SIGNAL_META[cal.evidenceSignal];
+  const differs = (cal.lockedPrediction === "survived" && cal.evidenceSignal !== "strong") || (cal.lockedPrediction === "invalidated" && cal.evidenceSignal === "strong");
   const da = analysis.devilsAdvocate;
   const indexOf = new Map(analysis.verifiedQuotes.map((q, i) => [q.id, i + 1]));
   const reviewed = challengedAssumptionIds.filter((id) => da.challengedAssumptions.some((a) => a.id === id)).length;
+  // The library's warning text is phrased from the AI grades; keep the categorical warnings only.
+  const warnings = cal.warnings;
 
   return (
     <div className="grid gap-6">
-      {/* comparison */}
+      {/* comparison: two different things, shown side by side and never subtracted */}
       <Panel className="p-6">
-        <SectionTitle>Your prediction against the evidence</SectionTitle>
-        <div className="mt-5 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-md bg-yolk-soft p-4">
-            <p className="text-[14px] font-semibold text-yolk-ink">You predicted</p>
-            <p className="mt-1 text-[36px] font-semibold leading-tight">
-              <Odometer value={cal.lockedConfidence} suffix="%" />
+        <SectionTitle>Your prediction next to the evidence</SectionTitle>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-md border border-rule-strong bg-sheet p-4">
+            <p className="text-[14px] font-semibold text-graphite">Your locked prediction</p>
+            <p className="mt-1 text-[28px] font-semibold leading-tight">{PREDICTION_LABEL[cal.lockedPrediction]}</p>
+            <p className="text-[15px] text-ink-soft">
+              <span className="font-semibold text-ink tnum">{cal.lockedConfidence}%</span> sure, saved before you saw the evidence
             </p>
-            <p className="text-[15px] text-ink">sure the hypothesis is {PREDICTION_LABEL[cal.lockedPrediction].toLowerCase()}</p>
           </div>
           <div className={cn("rounded-md p-4", signal.bg)}>
-            <p className={cn("text-[14px] font-semibold", signal.text)}>The interviews show</p>
-            <p className="mt-1 text-[36px] font-semibold leading-tight text-teal-ink">
-              <Odometer value={hardPct} suffix="%" />
+            <p className="text-[14px] font-semibold text-graphite">Verified evidence</p>
+            <p className={cn("mt-1 text-[28px] font-semibold leading-tight", signal.text)}>
+              <Odometer value={hardPct} suffix="%" /> hard quotes · {signal.label}
             </p>
-            <p className="text-[15px] text-ink">
-              hard evidence, signal: <span className={cn("font-semibold", signal.text)}>{signal.label.toLowerCase()}</span>
+            <p className="text-[15px] text-ink-soft">
+              {hardCount} of {total} quotes describe something people actually did.
+              {edited && " Includes your grade changes."}
             </p>
           </div>
         </div>
-        <div className="mt-6 grid gap-2.5" aria-hidden="true">
-          <Bar label="Your confidence" value={cal.lockedConfidence} tone="bg-yolk-ink" />
-          <Bar label="Hard evidence" value={hardPct} tone="bg-teal-ink" />
-        </div>
-        <p className="mt-3 text-[15px] text-ink">
-          {Math.abs(gap) < 10
-            ? "Your confidence is close to the share of hard evidence."
-            : gap > 0
-              ? `Your confidence is ${gap} points higher than the share of hard evidence.`
-              : `Your confidence is ${Math.abs(gap)} points lower than the share of hard evidence.`}
+        <p className={cn("mt-4 flex items-start gap-2 text-[15px]", differs ? "text-vermilion-ink" : "text-ink")}>
+          {differs ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-ink" aria-hidden="true" />}
+          {differs
+            ? `You predicted "${PREDICTION_LABEL[cal.lockedPrediction]}", but the evidence signal is ${signal.label.toLowerCase()}.`
+            : `Your prediction is consistent with a ${signal.label.toLowerCase()} evidence signal.`}
         </p>
 
-        <div className="mt-6 border-t border-rule pt-5">
-          <p className="text-[16px] font-semibold leading-relaxed">{cal.calibrationHeadline}</p>
-          {cal.warnings.length > 0 && (
-            <ul className="mt-3 grid gap-2">
-              {cal.warnings.map((w) => (
-                <li key={w} className="flex gap-2.5 text-[14px] leading-relaxed text-ink-soft">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-vermilion-ink" aria-hidden="true" />
-                  {w}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        {warnings.length > 0 && (
+          <ul className="mt-5 grid gap-2 border-t border-rule pt-4">
+            {warnings.map((w) => (
+              <li key={w} className="flex gap-2.5 text-[14px] leading-relaxed text-ink-soft">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-vermilion-ink" aria-hidden="true" />
+                {w}
+              </li>
+            ))}
+          </ul>
+        )}
       </Panel>
 
       {/* counter-argument */}
       <Panel className="p-6">
-        <SectionTitle hint={analysis.isRecordedReplay ? "Sample run" : da.status === "completed" ? "Second AI model" : da.status === "fallback_used" ? "Backup AI model" : "Skipped: rate limit"}>
+        <SectionTitle hint={analysis.isRecordedReplay ? "Recorded replay" : da.status === "completed" ? "Second AI model" : da.status === "fallback_used" ? "Backup AI model" : "Skipped: rate limit"}>
           The case against your hypothesis
         </SectionTitle>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
@@ -128,18 +112,13 @@ export function CalibrationStage({
                 index={i}
                 assumption={a}
                 analysis={analysis}
+                gradeOf={gradeOf}
                 indexOf={indexOf}
                 checked={challengedAssumptionIds.includes(a.id)}
                 onToggle={() => {
                   const nowChecked = !challengedAssumptionIds.includes(a.id);
                   onToggleAssumption(a.id);
                   playToggle(soundEnabled, nowChecked);
-                  notify(`Assumption ${i + 1} ${nowChecked ? "marked as reviewed" : "unmarked"} (${reviewed + (nowChecked ? 1 : -1)} of ${da.challengedAssumptions.length}). Also updated in step 4`, {
-                    tone: nowChecked ? "hard" : "neutral",
-                    target: `assumption-${a.id}`,
-                    where: "Assumptions",
-                    noScroll: true,
-                  });
                 }}
                 onJumpToQuote={onJumpToQuote}
               />
@@ -179,6 +158,7 @@ function Assumption({
   index,
   assumption,
   analysis,
+  gradeOf,
   indexOf,
   checked,
   onToggle,
@@ -187,6 +167,7 @@ function Assumption({
   index: number;
   assumption: AnalyzeResponse["devilsAdvocate"]["challengedAssumptions"][number];
   analysis: AnalyzeResponse;
+  gradeOf: (id: string, grade: EvidenceGrade) => EvidenceGrade;
   indexOf: Map<string, number>;
   checked: boolean;
   onToggle: () => void;
@@ -194,6 +175,7 @@ function Assumption({
 }) {
   const [peek, setPeek] = useState<string | null>(null);
   const quote = analysis.verifiedQuotes.find((q) => q.id === peek);
+  const grade = quote ? gradeOf(quote.id, quote.grade) : undefined;
   return (
     <div id={`assumption-${assumption.id}`} className={cn("flex flex-col rounded-md border p-4 transition-colors", checked ? "border-teal-ink/50 bg-teal-soft/50" : "border-rule-strong")}>
       <label className="flex cursor-pointer items-start gap-3">
@@ -225,7 +207,7 @@ function Assumption({
         )}
       </div>
       <AnimatePresence initial={false}>
-        {quote && (
+        {quote && grade && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -236,7 +218,8 @@ function Assumption({
             <div className="mt-3 rounded-md bg-paper px-3 py-2">
               <p className="text-[14px] leading-relaxed">“{quote.quote}”</p>
               <p className="mt-1 text-[13px] text-graphite">
-                {quote.participantId}, {quote.excerptId} line {quote.lineNumber}, {GRADE_META[quote.grade].label.toLowerCase()}
+                {quote.participantId}, {quote.excerptId} line {quote.lineNumber}, {GRADE_META[grade].label.toLowerCase()}
+                {grade !== quote.grade && " (your grade)"}
               </p>
               <button type="button" onClick={() => onJumpToQuote(quote.id)} className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold underline underline-offset-4">
                 Show in transcript <ArrowUpRight className="h-3.5 w-3.5" />
