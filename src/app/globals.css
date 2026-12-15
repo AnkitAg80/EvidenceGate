@@ -1,46 +1,46 @@
 @import "tailwindcss";
 
 /*
-  Evidence Gate, business edition.
-  Palette: the "Surveyor's Riso" pigments (Sanzo Wada plates 314 and 333) used sparingly as semantic accents
-  on a calm neutral workspace. Every text colour passes WCAG AA on its background.
-    ink        #253122  text and structure
-    teal-ink   #006b63  verified hard evidence
-    vermilion  #b33612  fabricated quotes, contradictions, warnings
-    yolk       #ffdd00  highlighter for the selected quote only; yolk-ink #7a6200 for "your prediction"
-    fog-ink    #5e6a6c  soft noise
-  Type scale (px): 28 page title / 18 section title / 15 body / 13 labels / 12 meta. Nothing smaller than 12.
-  Radius: 6px on panels, inputs and buttons.
+  Evidence Gate · Decision Dossier
+  Palette: "Surveyor's Riso", an original combination built from Sanzo Wada plates 314 and 333:
+  Deep Slate Olive ink #253122, Peach Red vermilion #F15A30 (contradictions, fabrications), Benzol teal #00978D
+  (verified hard evidence), Apricot yolk #FFDD00 (the founder's locked belief, highlighter), Neutral Gray fog #B6BFC1 (soft noise).
+  Type: Bricolage Grotesque (condensed heavy display) + IBM Plex Sans (body) + Martian Mono (data).
+  Shape rule: everything is architectural. Corners are 0px or 2px. Hairlines are 1px ink at low opacity.
 */
 @theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-martian), ui-monospace, SFMono-Regular, monospace;
 
-  --color-paper: #f4f2ec;
-  --color-sheet: #ffffff;
-  --color-vellum: #eeebe3;
+  --color-paper: #efeadf;
+  --color-sheet: #f8f5ee;
+  --color-vellum: #e4ded0;
   --color-ink: #253122;
   --color-ink-soft: #3e4a3a;
   --color-graphite: #586055;
-  --color-rule: rgb(37 49 34 / 0.13);
-  --color-rule-strong: rgb(37 49 34 / 0.26);
+  --color-rule: rgb(37 49 34 / 0.16);
+  --color-rule-strong: rgb(37 49 34 / 0.34);
   --color-vermilion: #f15a30;
   --color-vermilion-ink: #b33612;
-  --color-vermilion-soft: #fdebe4;
+  --color-vermilion-chip: #f7906f;
+  --color-vermilion-soft: #fbd9cc;
   --color-teal: #00978d;
   --color-teal-ink: #006b63;
-  --color-teal-soft: #e2f3f0;
+  --color-teal-soft: #cdebe6;
   --color-yolk: #ffdd00;
   --color-yolk-ink: #7a6200;
-  --color-yolk-soft: #fff7c7;
+  --color-yolk-soft: #fff3a6;
   --color-fog: #b6bfc1;
   --color-fog-ink: #5e6a6c;
-  --color-fog-soft: #eef0ef;
+  --color-fog-soft: #e3e7e6;
+  --radius-xs: 2px;
 }
 
 :root {
   color-scheme: light;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 html,
@@ -49,17 +49,133 @@ body {
   color: var(--color-ink);
 }
 body {
+  font-feature-settings: "ss02";
   -webkit-font-smoothing: antialiased;
-  font-size: 15px;
-  line-height: 1.55;
 }
 ::selection {
-  background: rgb(255 221 0 / 0.5);
+  background: rgb(255 221 0 / 0.55);
   color: var(--color-ink);
 }
 
+.font-display {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-stretch: 75%;
+  --digit-w: 0.5em;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  letter-spacing: -0.02em;
+}
+.font-display-light {
+  font-weight: 300;
+  font-stretch: 100%;
+  font-variation-settings: "wdth" 100, "opsz" 96;
+  letter-spacing: -0.01em;
+}
+.font-mono-narrow {
+  font-variation-settings: "wdth" 87.5;
+}
 .tnum {
   font-variant-numeric: tabular-nums;
+}
+
+/* Architectural column guides: 12 faint ink hairlines, fixed and non-scrolling. */
+.paper-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgb(37 49 34 / 0.045) 1px, transparent 1px);
+  background-size: calc((min(100vw, 1280px) - 48px) / 12) 100%;
+  background-position: center top;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+/* Fine print grain (SVG turbulence), fixed overlay so it never repaints on scroll. */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14  0 0 0 0 0.19  0 0 0 0 0.13  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Halftone accent strip (print dot matrix). */
+.halftone {
+  background-image: radial-gradient(rgb(37 49 34 / 0.55) 0.9px, transparent 1.1px);
+  background-size: 6px 6px;
+}
+.halftone-vermilion {
+  background-image: radial-gradient(rgb(241 90 48 / 0.7) 0.9px, transparent 1.1px);
+  background-size: 5px 5px;
+}
+.halftone-fade {
+  mask-image: linear-gradient(to right, #000, transparent);
+  -webkit-mask-image: linear-gradient(to right, #000, transparent);
+}
+
+/* Soft-noise hatch used in composition bars. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(126 138 140 / 0.55) 0 2px, transparent 2px 6px);
+}
+
+/* Glass masthead + drawer */
+.vellum-glass {
+  background: rgb(239 234 223 / 0.82);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vellum-glass {
+    background: var(--color-paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Fluted glass over the sealed export. */
+.fluted-glass {
+  background:
+    repeating-linear-gradient(90deg,
+      rgb(255 255 255 / 0.55) 0px,
+      rgb(255 255 255 / 0.08) 5px,
+      rgb(37 49 34 / 0.07) 9px,
+      rgb(255 255 255 / 0.35) 12px),
+    rgb(239 234 223 / 0.45);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+/* Marker highlight: a rough, slightly tilted highlighter stroke drawn behind the span. */
+.mark-span {
+  position: relative;
+  border-radius: 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  cursor: pointer;
+}
+.mark-hard {
+  background-image: linear-gradient(to top, rgb(0 151 141 / 0.26) 0 36%, transparent 38%);
+}
+.mark-soft {
+  background-image: linear-gradient(to top, rgb(126 138 140 / 0.22) 0 34%, transparent 34%);
+}
+.mark-active {
+  color: var(--color-ink);
+  background-image: linear-gradient(100deg, transparent 0%, rgb(255 221 0 / 0.95) 2%, rgb(255 228 40 / 0.82) 97%, transparent 100%);
+  animation: marker-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mark-active.is-hard {
+  background-image: linear-gradient(100deg, transparent 0%, rgb(255 221 0 / 0.95) 2%, rgb(255 228 40 / 0.82) 97%, transparent 100%); box-shadow: inset 0 -2px 0 rgb(0 151 141 / 0.9);
+}
+@keyframes marker-in {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
 }
 
 .scroll-ledger {
@@ -67,53 +183,38 @@ body {
   scrollbar-color: rgb(37 49 34 / 0.25) transparent;
 }
 
-/* Hatch marks soft-noise segments in the composition bar, so the chart is readable without colour. */
-.hatch {
-  background-image: repeating-linear-gradient(135deg, rgb(94 106 108 / 0.35) 0 2px, transparent 2px 6px);
+/* Rotating seal text */
+@keyframes seal-spin {
+  to { transform: rotate(360deg); }
+}
+.seal-spin {
+  animation: seal-spin 24s linear infinite;
+  transform-origin: 50% 50%;
 }
 
-/* Highlight for the quote selected in the transcript reader. */
-.mark-span {
-  border-radius: 2px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  cursor: pointer;
+@keyframes ink-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
-.mark-hard {
-  background-image: linear-gradient(to top, rgb(0 151 141 / 0.22) 0 34%, transparent 34%);
-}
-.mark-soft {
-  background-image: linear-gradient(to top, rgb(126 138 140 / 0.22) 0 30%, transparent 30%);
-}
-.mark-active {
-  background-image: linear-gradient(rgb(255 221 0 / 0.75), rgb(255 221 0 / 0.75));
-  animation: marker-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.mark-active.is-hard {
-  box-shadow: inset 0 -2px 0 var(--color-teal-ink);
-}
-@keyframes marker-in {
-  from { background-size: 0% 100%; }
-  to { background-size: 100% 100%; }
+.ink-pulse {
+  animation: ink-pulse 1.6s var(--ease-out) infinite;
 }
 
 /* Change-blindness fix (UX #36): the region that just changed gets one visible pulse. */
 @keyframes flash-target {
-  0% { box-shadow: 0 0 0 0 rgb(255 221 0 / 0); }
-  20% { box-shadow: 0 0 0 4px rgb(255 221 0 / 0.95); }
-  100% { box-shadow: 0 0 0 9px rgb(255 221 0 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(255 221 0 / 0), 0 0 0 0 rgb(37 49 34 / 0); }
+  18% { box-shadow: 0 0 0 4px rgb(255 221 0 / 1), 0 0 0 6px rgb(37 49 34 / 0.9); }
+  100% { box-shadow: 0 0 0 10px rgb(255 221 0 / 0), 0 0 0 12px rgb(37 49 34 / 0); }
 }
 .flash-target {
   animation: flash-target 900ms cubic-bezier(0.16, 1, 0.3, 1) 1;
 }
 
-/* Visible keyboard focus everywhere. */
-:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+/* Visible keyboard focus everywhere (2px yolk + ink ring works on paper and on the ink spine). */
+:where(button, a, input, textarea, [role="slider"], [tabindex]):focus-visible {
   outline: 2px solid #253122;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgb(255 221 0 / 0.9);
+  box-shadow: 0 0 0 4px #ffdd00;
 }
 
 .skip-link {
@@ -121,9 +222,8 @@ body {
   left: 12px;
   top: -60px;
   z-index: 100;
-  border-radius: 6px;
   background: #253122;
-  color: #ffffff;
+  color: #efeadf;
   padding: 10px 14px;
   font-weight: 600;
   font-size: 14px;
@@ -133,51 +233,6 @@ body {
   top: 12px;
 }
 
-/* Native range slider for confidence. */
-.confidence-range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 32px;
-  background: transparent;
-  cursor: pointer;
-}
-.confidence-range:disabled {
-  cursor: not-allowed;
-}
-.confidence-range::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-ink) 0%, var(--color-ink) var(--fill, 50%), rgb(37 49 34 / 0.14) var(--fill, 50%));
-}
-.confidence-range::-moz-range-track {
-  height: 8px;
-  border-radius: 999px;
-  background: rgb(37 49 34 / 0.14);
-}
-.confidence-range::-moz-range-progress {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--color-ink);
-}
-.confidence-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  margin-top: -8px;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 3px solid var(--color-ink);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
-}
-.confidence-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 3px solid var(--color-ink);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -185,31 +240,4 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Fluted glass over the locked decision brief (Step 4). */
-.fluted-glass {
-  background:
-    repeating-linear-gradient(90deg,
-      rgb(255 255 255 / 0.62) 0px,
-      rgb(255 255 255 / 0.18) 5px,
-      rgb(37 49 34 / 0.05) 9px,
-      rgb(255 255 255 / 0.45) 12px),
-    rgb(244 242 236 / 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .fluted-glass {
-    background: rgb(244 242 236 / 0.96);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-/* Auto-growing textarea where supported; rows= remains the fallback. */
-.auto-grow {
-  field-sizing: content;
-  min-height: 3.2em;
-  max-height: 14em;
 }

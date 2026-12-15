@@ -1,26 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Sans, Martian_Mono } from "next/font/google";
 import "./globals.css";
 
-// One business-grade family: IBM Plex Sans for all reading and headings, Plex Mono only for IDs and numbers.
+// Display: Bricolage Grotesque, pushed to its condensed width + heavy weight for riso-poster headlines.
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["wdth", "opsz"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+// Body: IBM Plex Sans, a sober workhorse for forms and reading.
 const sans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-plex-sans",
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
+// Data: Martian Mono for indices, offsets, percentages and tags.
+const mono = Martian_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  axes: ["wdth"],
+  variable: "--font-martian",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Evidence Gate | Customer interview evidence review",
+  title: "Evidence Gate | The decision dossier",
   description:
-    "Record your prediction, check every customer quote against the transcript, compare your confidence with the evidence, and record a decision before you build.",
+    "Commit to a belief, audit every customer quote against the transcript, measure the gap, and rule on the record before you build.",
 };
 
 export const viewport: Viewport = {
@@ -30,8 +39,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="min-h-[100dvh] bg-paper font-sans text-ink antialiased">{children}</body>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="min-h-[100dvh] bg-paper font-sans text-ink antialiased">
+        <div className="paper-grid" aria-hidden="true" />
+        <div className="paper-grain" aria-hidden="true" />
+        {children}
+      </body>
     </html>
   );
 }

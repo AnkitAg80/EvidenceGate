@@ -4,9 +4,9 @@ export type StageId = "predict" | "evidence" | "calibration" | "ruling";
 
 export const STAGES: Array<{ id: StageId; label: string; index: string }> = [
   { id: "predict", label: "Predict", index: "01" },
-  { id: "evidence", label: "Review evidence", index: "02" },
-  { id: "calibration", label: "Compare", index: "03" },
-  { id: "ruling", label: "Decide", index: "04" },
+  { id: "evidence", label: "Evidence", index: "02" },
+  { id: "calibration", label: "Calibration", index: "03" },
+  { id: "ruling", label: "Ruling", index: "04" },
 ];
 
 export type QuoteOverride = FounderRuling["quoteOverrides"][number];

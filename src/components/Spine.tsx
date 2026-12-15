@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, FileSearch, Lock, Volume2, VolumeX } from "lucide-react";
+import { Lock, Volume2, VolumeX } from "lucide-react";
 import type { RunMode } from "@/lib/types";
 import { STAGES, type HealthInfo, type StageId } from "./app-types";
 import { cn, SPRING } from "./ui";
@@ -19,36 +19,42 @@ export interface SpineProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onOpenTrace: () => void;
-  /** null before the first run. */
-  run: { replay: boolean; calls: number; tokens: number } | null;
+  dossierId: string;
 }
 
 function Mark() {
   return (
-    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white/10">
-      <span className="h-3 w-3 rounded-sm bg-yolk" />
+    <span className="relative grid h-10 w-10 shrink-0 place-items-center border-[1.5px] border-paper">
+      <span className="absolute inset-[5px] border border-paper/50" />
+      <span className="h-3 w-3 bg-yolk" />
     </span>
   );
 }
 
-/** Left navigation on desktop, compact top bar on mobile. */
+/** Left editorial spine on desktop, compact ink strip on mobile. */
 export function Spine(props: SpineProps) {
-  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace, run } = props;
+  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace, dossierId } = props;
   const liveReady = Boolean(health?.runtimeProviders?.groqConfigured || health?.runtimeProviders?.openrouterConfigured);
 
   return (
     <>
-      <aside className="sticky top-0 z-40 hidden h-[100dvh] w-[264px] shrink-0 flex-col bg-ink text-white lg:flex">
-        <button type="button" onClick={() => onNavigate("predict")} aria-label="Evidence Gate, go to step 1" className="flex items-center gap-3 px-5 py-5 text-left">
+      {/* ------------------------------------------------ desktop spine */}
+      <aside className="sticky top-0 z-40 hidden h-[100dvh] w-[272px] shrink-0 flex-col bg-ink text-paper lg:flex">
+        <button
+          type="button"
+          onClick={() => onNavigate("predict")}
+          aria-label="Evidence Gate, go to Predict"
+          className="flex items-center gap-3 border-b border-paper/15 px-6 py-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yolk"
+        >
           <Mark />
           <span>
-            <span className="block text-[17px] font-semibold leading-tight">Evidence Gate</span>
-            <span className="block text-[13px] text-white/70">Customer interview review</span>
+            <span className="font-display block text-[28px] uppercase leading-[0.85] tracking-[-0.01em]">Evidence Gate</span>
+            <span className="mt-1.5 block font-mono font-mono-narrow text-[11px] uppercase tracking-[0.08em] text-paper/70">Dossier {dossierId}</span>
           </span>
         </button>
 
-        <nav aria-label="Workflow steps" className="flex-1 overflow-y-auto border-t border-white/10 px-3 py-4">
-          <ol className="grid gap-1">
+        <nav aria-label="Workflow stages" className="flex-1 overflow-y-auto py-4">
+          <ol>
             {STAGES.map((item, index) => {
               const reachable = index === 0 || hasAnalysis;
               const active = item.id === stage;
@@ -60,22 +66,28 @@ export function Spine(props: SpineProps) {
                     onClick={() => onNavigate(item.id)}
                     aria-current={active ? "step" : undefined}
                     className={cn(
-                      "relative flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
-                      reachable ? "hover:bg-white/[0.06]" : "cursor-not-allowed",
+                      "group relative grid w-full grid-cols-[64px_1fr] items-center gap-1 px-6 py-3.5 text-left transition-colors",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-yolk",
+                      reachable ? "hover:bg-paper/[0.05]" : "cursor-not-allowed",
                     )}
                   >
-                    {active && <motion.span layoutId="nav-active" transition={SPRING} className="absolute inset-0 rounded-md bg-white/[0.1]" />}
+                    {active && <motion.span layoutId="spine-active" transition={SPRING} className="absolute inset-y-1 left-0 w-[5px] bg-yolk" />}
                     <span
                       className={cn(
-                        "relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold",
-                        active ? "bg-yolk text-ink" : done[item.id] ? "bg-teal text-white" : reachable ? "bg-white/15 text-white" : "bg-white/[0.1] text-white/70",
+                        "font-display text-[46px] leading-none tnum transition-colors",
+                        active ? "text-yolk" : done[item.id] ? "text-teal" : reachable ? "text-paper/65 group-hover:text-paper/75" : "text-paper/35",
                       )}
                     >
-                      {done[item.id] && !active ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : !reachable ? <Lock className="h-3 w-3" /> : index + 1}
+                      {item.index}
                     </span>
-                    <span className="relative">
-                      <span className={cn("block text-[15px] font-semibold", reachable ? "text-white" : "text-white/70")}>{item.label}</span>
-                      <span className={cn("block text-[13px] leading-snug", active ? "text-white/85" : "text-white/70")}>{captions[item.id]}</span>
+                    <span>
+                      <span className={cn("flex items-center gap-1.5 text-[15px] font-semibold", reachable ? "text-paper" : "text-paper/50")}>
+                        {item.label}
+                        {!reachable && <Lock className="h-3 w-3" strokeWidth={2} />}
+                      </span>
+                      <span className={cn("mt-0.5 block font-mono font-mono-narrow text-[11px] uppercase leading-snug tracking-[0.1em]", active ? "text-paper/75" : "text-paper/65")}>
+                        {captions[item.id]}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -84,15 +96,11 @@ export function Spine(props: SpineProps) {
           </ol>
         </nav>
 
-        <div className="grid gap-3 border-t border-white/10 px-5 py-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] text-white/70">Data source</span>
-            <div
-              role="radiogroup"
-              aria-label="Run mode"
-              className="flex rounded-md bg-white/10 p-0.5"
-              title={modeLocked ? "Locked for this run. Start a new run to change it." : liveReady ? "Free model key detected" : "No free key configured: live runs fall back to sample data"}
-            >
+        <div className="halftone h-6 opacity-40 invert" aria-hidden="true" />
+        <div className="grid gap-3 border-t border-paper/15 px-6 py-5">
+          <div className="flex items-center justify-between">
+            <span className="font-mono font-mono-narrow text-[11px] uppercase tracking-[0.08em] text-paper/65">Run mode</span>
+            <div role="radiogroup" aria-label="Run mode" className="flex border border-paper/30" title={modeLocked ? "Locked for this run" : liveReady ? "Free key detected" : "No free key: live falls back to replay"}>
               {(["replay", "live"] as RunMode[]).map((m) => {
                 const active = m === mode;
                 return (
@@ -103,10 +111,16 @@ export function Spine(props: SpineProps) {
                     aria-checked={active}
                     disabled={modeLocked}
                     onClick={() => onModeChange(m)}
-                    className={cn("relative h-7 rounded px-2.5 text-[13px] font-semibold disabled:cursor-not-allowed", active ? "text-ink" : "text-white/75 hover:text-white")}
+                    className={cn(
+                      "relative h-7 px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed",
+                      active ? "text-ink" : "text-paper/60 hover:text-paper",
+                    )}
                   >
-                    {active && <motion.span layoutId="nav-mode" transition={SPRING} className="absolute inset-0 rounded bg-white" />}
-                    <span className="relative">{m === "replay" ? "Sample" : "Live AI"}</span>
+                    {active && <motion.span layoutId="spine-mode" transition={SPRING} className="absolute inset-0 bg-paper" />}
+                    <span className="relative flex items-center gap-1">
+                      {m === "live" && <span className={cn("h-1.5 w-1.5", liveReady ? "bg-teal" : "bg-current opacity-40")} />}
+                      {m}
+                    </span>
                   </button>
                 );
               })}
@@ -116,9 +130,10 @@ export function Spine(props: SpineProps) {
             <button
               type="button"
               onClick={onOpenTrace}
-              className="flex h-9 flex-1 items-center justify-center gap-2 rounded-md border border-white/25 text-[13px] font-semibold transition-colors hover:bg-white hover:text-ink"
+              aria-label="Open the pipeline trace and AI disclosure"
+              className="h-9 flex-1 border border-paper/40 font-mono text-[11.5px] font-semibold uppercase tracking-[0.08em] transition-colors hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yolk"
             >
-              <FileSearch className="h-4 w-4" /> How this was checked
+              AI trace
             </button>
             <button
               type="button"
@@ -126,21 +141,22 @@ export function Spine(props: SpineProps) {
               aria-pressed={soundEnabled}
               aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"}
               title={soundEnabled ? "Sound and haptics on" : "Sound and haptics off"}
-              className="grid h-9 w-9 place-items-center rounded-md border border-white/25 transition-colors hover:bg-white hover:text-ink"
+              className="grid h-9 w-9 place-items-center border border-paper/40 transition-colors hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yolk"
             >
-              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              {soundEnabled ? <Volume2 className="h-4 w-4" strokeWidth={1.6} /> : <VolumeX className="h-4 w-4" strokeWidth={1.6} />}
             </button>
           </div>
         </div>
       </aside>
 
-      {/* mobile */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 bg-ink px-3 text-white lg:hidden">
-        <button type="button" onClick={() => onNavigate("predict")} aria-label="Evidence Gate, go to step 1" className="flex items-center gap-2">
-          <Mark />
-          <span className="hidden text-[15px] font-semibold min-[420px]:inline">Evidence Gate</span>
+      {/* ------------------------------------------------ mobile strip */}
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 bg-ink px-3 text-paper lg:hidden">
+        <button type="button" onClick={() => onNavigate("predict")} aria-label="Evidence Gate, go to Predict" className="flex items-center gap-2">
+          <span className="scale-75">
+            <Mark />
+          </span>
         </button>
-        <ol className="flex items-center gap-0.5">
+        <ol className="flex items-center">
           {STAGES.map((item, index) => {
             const reachable = index === 0 || hasAnalysis;
             const active = item.id === stage;
@@ -150,44 +166,29 @@ export function Spine(props: SpineProps) {
                   type="button"
                   disabled={!reachable}
                   onClick={() => onNavigate(item.id)}
-                  aria-label={`Step ${index + 1}: ${item.label}`}
+                  aria-label={item.label}
                   aria-current={active ? "step" : undefined}
                   className={cn(
-                    "grid h-11 w-11 place-items-center rounded-full text-[14px] font-semibold",
-                    active ? "bg-yolk text-ink" : done[item.id] ? "bg-teal text-white" : reachable ? "bg-white/15" : "bg-white/[0.1] text-white/70",
+                    "relative h-14 px-2.5 font-display text-[22px] tnum",
+                    active ? "text-yolk" : done[item.id] ? "text-teal" : reachable ? "text-paper/70" : "text-paper/35",
                   )}
                 >
-                  {index + 1}
+                  {item.index}
+                  {active && <motion.span layoutId="strip-active" transition={SPRING} className="absolute inset-x-1.5 bottom-0 h-[3px] bg-yolk" />}
                 </button>
               </li>
             );
           })}
         </ol>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={onToggleSound} aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"} className="grid h-11 w-11 place-items-center rounded-md">
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          <button type="button" onClick={onToggleSound} aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"} className="grid h-9 w-9 place-items-center">
+            {soundEnabled ? <Volume2 className="h-4 w-4" strokeWidth={1.6} /> : <VolumeX className="h-4 w-4" strokeWidth={1.6} />}
           </button>
-          <button type="button" onClick={onOpenTrace} aria-label="Data source (Sample or Live) and how this was checked" className="grid h-11 w-11 place-items-center rounded-md border border-white/25">
-            <FileSearch className="h-4 w-4" />
+          <button type="button" onClick={onOpenTrace} className="h-8 border border-paper/40 px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
+            Trace
           </button>
         </div>
       </header>
     </>
-  );
-}
-
-/** Always-visible cost and honesty status (Equal Access AI policy). */
-export function RunPill({ run, className }: { run: SpineProps["run"]; className?: string }) {
-  return (
-    <div className={cn("grid gap-1 rounded-md bg-white/[0.07] px-3 py-2.5", className)}>
-      <span className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[14px] font-semibold text-white">$0.00</span>
-        <span className="text-[13px] text-white/80">
-          {run ? `· ${run.calls} AI call${run.calls === 1 ? "" : "s"} · ${run.tokens.toLocaleString()} tokens` : "· max 2 free AI calls per run"}
-        </span>
-      </span>
-      {run?.replay && <span className="w-fit rounded bg-yolk px-1.5 py-0.5 text-[12px] font-semibold text-ink">Recorded replay, not live AI</span>}
-      {run && !run.replay && <span className="w-fit rounded bg-teal px-1.5 py-0.5 text-[12px] font-semibold text-white">Live AI run</span>}
-    </div>
   );
 }

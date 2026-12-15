@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Ban, GitCompareArrows, PencilLine, X } from "lucide-react";
+import { ArrowRight, GitCompareArrows, PencilLine, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AnalyzeResponse, EvidenceGrade, VerifiedQuote } from "@/lib/types";
 import type { QuoteOverride } from "./app-types";
 import { notify } from "./feedback";
-import { Button, cn, EASE_OUT, GRADE_META, GRADE_ORDER, GradeTag, inputClass, Odometer, Panel, SIGNAL_META, STANCE_LABEL } from "./ui";
+import { playTick } from "./sound";
+import { Button, cn, EASE_OUT, GRADE_META, GRADE_ORDER, GradeTag, inputClass, Meta, Odometer, SIGNAL_META, SPRING, STANCE_LABEL } from "./ui";
 
 type Filter =
   | { kind: "all" }
@@ -19,13 +20,11 @@ type Filter =
 
 const TABS: Array<{ kind: "all" | "hard" | "soft" | "contradicts" | "dropped"; label: string }> = [
   { kind: "all", label: "All" },
-  { kind: "hard", label: "Hard evidence" },
-  { kind: "soft", label: "Soft noise" },
+  { kind: "hard", label: "Hard" },
+  { kind: "soft", label: "Noise" },
   { kind: "contradicts", label: "Against" },
-  { kind: "dropped", label: "Removed" },
+  { kind: "dropped", label: "Caught" },
 ];
-
-const qid = (n: number) => `#${String(n).padStart(2, "0")}`;
 
 export function EvidenceStage({
   analysis,
@@ -42,7 +41,7 @@ export function EvidenceStage({
   onSetOverride: (entry: QuoteOverride) => void;
   onRemoveOverride: (quoteId: string) => void;
   activeQuoteId: string | null;
-  onSelectQuote: (id: string | null) => void;
+  onSelectQuote: (id: string) => void;
   onContinue: () => void;
   soundEnabled: boolean;
 }) {
@@ -50,6 +49,33 @@ export function EvidenceStage({
   const overrides = useMemo(() => new Map(quoteOverrides.map((o) => [o.quoteId, o])), [quoteOverrides]);
   const gradeOf = (q: VerifiedQuote): EvidenceGrade => overrides.get(q.id)?.newGrade ?? q.grade;
   const quotes = analysis.verifiedQuotes;
+
+  const visible = quotes.filter((q) => {
+    switch (filter.kind) {
+      case "hard":
+        return GRADE_META[gradeOf(q)].hard;
+      case "soft":
+        return !GRADE_META[gradeOf(q)].hard;
+      case "contradicts":
+        return q.stance === "contradicts";
+      case "grade":
+        return gradeOf(q) === filter.grade;
+      case "speaker":
+        return q.participantId === filter.pid;
+      case "dropped":
+        return false;
+      default:
+        return true;
+    }
+  });
+
+  const counts = {
+    all: quotes.length,
+    hard: quotes.filter((q) => GRADE_META[gradeOf(q)].hard).length,
+    soft: quotes.filter((q) => !GRADE_META[gradeOf(q)].hard).length,
+    contradicts: quotes.filter((q) => q.stance === "contradicts").length,
+    dropped: analysis.droppedQuotes.length,
+  };
 
   const matches = (q: VerifiedQuote, f: Filter) => {
     switch (f.kind) {
@@ -69,90 +95,89 @@ export function EvidenceStage({
         return true;
     }
   };
-  const visible = quotes.filter((q) => matches(q, filter));
-  const counts = {
-    all: quotes.length,
-    hard: quotes.filter((q) => matches(q, { kind: "hard" })).length,
-    soft: quotes.filter((q) => matches(q, { kind: "soft" })).length,
-    contradicts: quotes.filter((q) => matches(q, { kind: "contradicts" })).length,
-    dropped: analysis.droppedQuotes.length,
-  };
   const filterName = (f: Filter) =>
-    f.kind === "grade" ? GRADE_META[f.grade].label : f.kind === "speaker" ? `person ${f.pid}` : (TABS.find((t) => t.kind === f.kind)?.label ?? "All");
+    f.kind === "grade" ? GRADE_META[f.grade].label : f.kind === "speaker" ? `speaker ${f.pid}` : (TABS.find((t) => t.kind === f.kind)?.label ?? "All");
 
-  const indexOf = new Map(quotes.map((q, i) => [q.id, i + 1]));
-
-  // Routine filtering gives no toast. If the selected quote is filtered out, clear the stale highlight.
   const pick = (f: Filter) => {
     setFilter(f);
-    const current = quotes.find((q) => q.id === activeQuoteId);
-    if (current && !matches(current, f)) onSelectQuote(null);
+    playTick(soundEnabled);
+    const n = f.kind === "dropped" ? analysis.droppedQuotes.length : quotes.filter((q) => matches(q, f)).length;
+    const noun = f.kind === "dropped" ? "fabricated quote" : "quote";
+    notify(`Ledger filtered to ${filterName(f)}: ${n} ${noun}${n === 1 ? "" : "s"}`, {
+      tone: f.kind === "dropped" ? "alert" : f.kind === "hard" ? "hard" : "neutral",
+      target: "ledger",
+      where: "Ledger",
+    });
   };
 
-  const scrollRow = (id: string) =>
-    window.requestAnimationFrame(() => document.getElementById(`row-${id}`)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  const indexOf = new Map(quotes.map((q, i) => [q.id, i + 1]));
+  const tabActive = (kind: string) => filter.kind === kind;
 
-  const selectQuote = (id: string) => onSelectQuote(id);
-
-  // Clicking a highlight in the transcript selects the quote and brings its row into view on the left.
-  const selectFromReader = (id: string) => {
-    const q = quotes.find((x) => x.id === id);
-    if (q && !matches(q, filter)) setFilter({ kind: "all" });
+  const selectQuote = (id: string) => {
     onSelectQuote(id);
-    window.setTimeout(() => scrollRow(id), 30);
+    playTick(soundEnabled);
+    const q = quotes.find((x) => x.id === id);
+    if (q) {
+      notify(`Quote №${String(indexOf.get(id) ?? 0).padStart(2, "0")} marked on line ${q.lineNumber} of ${q.excerptId}`, {
+        tone: GRADE_META[gradeOf(q)].hard ? "hard" : "neutral",
+        target: "reader",
+        where: "Transcript",
+      });
+    }
   };
+
   return (
-    <div className="grid gap-6">
-      <Summary analysis={analysis} gradeOf={gradeOf} filter={filter} onFilter={pick} />
+    <div className="grid gap-8">
+      <Instruments analysis={analysis} gradeOf={gradeOf} filter={filter} onFilter={pick} />
 
-      {analysis.droppedQuotes.length > 0 && <CaughtBanner analysis={analysis} onShow={() => pick({ kind: "dropped" })} />}
-
-      {/* Split pane: fixed height on desktop, both sides scroll independently */}
-      <div className="grid overflow-hidden rounded-md border border-rule bg-sheet lg:h-[calc(100vh-290px)] lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <section id="ledger" aria-label="Quote list" className="flex min-h-0 flex-col border-b border-rule lg:border-r lg:border-b-0">
-          <div className="flex flex-wrap items-center gap-1 border-b border-rule px-3 py-2.5">
-            <div role="tablist" aria-label="Filter quotes" className="flex flex-wrap gap-1">
-              {TABS.map((t) => {
-                const on = filter.kind === t.kind;
-                return (
-                  <button
-                    key={t.kind}
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    onClick={() => pick({ kind: t.kind } as Filter)}
-                    className={cn(
-                      "flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold transition-colors",
-                      on ? (t.kind === "dropped" ? "bg-vermilion-ink text-white" : "bg-ink text-white") : t.kind === "dropped" ? "text-vermilion-ink hover:bg-vermilion-soft" : "text-ink-soft hover:bg-vellum",
-                    )}
-                  >
-                    {t.label}
-                    <span className={cn("rounded px-1.5 text-[12px] tnum", on ? "bg-white/20" : "bg-vellum")}>{counts[t.kind]}</span>
-                  </button>
-                );
-              })}
+      {/* ============================================ SPLIT PANE (viewport fitted) */}
+      <div className="grid border border-ink bg-sheet lg:h-[calc(100vh-290px)] lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+        {/* ---------------- ledger */}
+        <section id="ledger" aria-label="Quote ledger" className="flex min-h-0 flex-col border-b border-ink lg:border-r lg:border-b-0">
+          <div className="flex items-stretch border-b border-ink">
+            <div role="tablist" aria-label="Filter the ledger" className="flex flex-1 overflow-x-auto scroll-ledger">
+              {TABS.map((t) => (
+                <button
+                  key={t.kind}
+                  type="button"
+                  role="tab"
+                  aria-selected={tabActive(t.kind)}
+                  onClick={() => pick({ kind: t.kind } as Filter)}
+                  className={cn(
+                    "relative flex shrink-0 items-center gap-1.5 border-r border-rule px-3 py-3 font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] transition-colors",
+                    tabActive(t.kind) ? (t.kind === "dropped" ? "bg-vermilion-chip text-ink" : "bg-ink text-paper") : t.kind === "dropped" ? "text-vermilion-ink hover:bg-vermilion-soft" : "text-graphite hover:text-ink",
+                  )}
+                >
+                  {t.label}
+                  <span className="tnum opacity-70">{counts[t.kind]}</span>
+                </button>
+              ))}
             </div>
             {(filter.kind === "grade" || filter.kind === "speaker") && (
-              <button type="button" onClick={() => pick({ kind: "all" })} className="ml-auto flex h-8 items-center gap-1 rounded-md bg-yolk-soft px-2.5 text-[13px] font-semibold text-ink">
-                {filterName(filter)} <X className="h-3.5 w-3.5" aria-label="Clear filter" />
+              <button
+                type="button"
+                onClick={() => pick({ kind: "all" })}
+                className="flex shrink-0 items-center gap-1 bg-yolk px-3 font-mono text-[11.5px] font-semibold uppercase tracking-[0.08em]"
+              >
+                {filter.kind === "grade" ? GRADE_META[filter.grade].label : filter.pid}
+                <X className="h-3 w-3" />
               </button>
             )}
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto scroll-ledger max-lg:max-h-[70vh]">
             {filter.kind === "contradicts" && analysis.contradictions.length > 0 && (
-              <div className="border-b border-rule bg-vermilion-soft/60 px-4 py-3">
-                <p className="text-[13px] font-semibold text-vermilion-ink">Conflicting statements</p>
+              <div className="border-b border-ink bg-vermilion-soft/60">
                 {analysis.contradictions.map((pair) => (
-                  <div key={pair.id} className="mt-2">
-                    <p className="flex items-center gap-1.5 text-[14px] font-semibold">
-                      <GitCompareArrows className="h-4 w-4 text-vermilion-ink" /> {pair.topic}
+                  <div key={pair.id} className="border-b border-rule px-4 py-3 last:border-b-0">
+                    <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+                      <GitCompareArrows className="h-3.5 w-3.5 text-vermilion-ink" /> {pair.topic}
                     </p>
-                    <p className="mt-0.5 text-[14px] leading-relaxed text-ink-soft">{pair.summary}</p>
-                    <div className="mt-1.5 flex gap-1.5">
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">{pair.summary}</p>
+                    <div className="mt-2 flex gap-1.5">
                       {[pair.quoteIdA, pair.quoteIdB].map((id) => (
-                        <button key={id} type="button" onClick={() => selectQuote(id)} className="rounded border border-rule-strong bg-sheet px-2 py-0.5 font-mono text-[12px] font-semibold hover:border-ink">
-                          Quote {qid(indexOf.get(id) ?? 0)}
+                        <button key={id} type="button" onClick={() => selectQuote(id)} className="border border-ink bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-semibold hover:bg-yolk">
+                          №{String(indexOf.get(id) ?? 0).padStart(2, "0")}
                         </button>
                       ))}
                     </div>
@@ -163,27 +188,38 @@ export function EvidenceStage({
 
             <AnimatePresence initial={false} mode="popLayout">
               {filter.kind === "dropped"
-                ? analysis.droppedQuotes.map((d) => (
+                ? analysis.droppedQuotes.map((d, i) => (
                     <motion.article
                       key={d.id}
                       layout
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0, transition: { delay: i * 0.05, duration: 0.24, ease: EASE_OUT } }}
                       exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                      className="border-b border-rule border-l-4 border-l-vermilion-ink px-4 py-4"
+                      className="grid grid-cols-[44px_1fr] border-b border-rule"
                     >
-                      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-vermilion-ink">
-                        <Ban className="h-4 w-4" /> Removed: not found in {d.excerptId} ({d.participantId})
-                      </p>
-                      <p className="mt-2 text-[15px] leading-relaxed text-ink-soft line-through decoration-vermilion-ink/70">“{d.claimedQuote}”</p>
-                      <p className="mt-2 text-[14px] leading-relaxed text-ink">{d.dropReason}</p>
+                      <div className="halftone-vermilion border-r border-rule" aria-hidden="true" />
+                      <div className="px-4 py-4">
+                        <div className="flex items-center justify-between">
+                          <span className="border-2 border-vermilion px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-vermilion-ink">Fabricated · dropped</span>
+                          <span className="font-mono text-[11px] text-graphite">
+                            {d.excerptId} · {d.participantId}
+                          </span>
+                        </div>
+                        <p className="mt-3 text-[15px] leading-relaxed text-ink-soft line-through decoration-vermilion decoration-2">“{d.claimedQuote}”</p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="font-mono text-[11px] uppercase text-graphite">claimed as</span>
+                          <GradeTag grade={d.claimedGrade} />
+                        </div>
+                        <p className="mt-3 border-t border-dashed border-vermilion/50 pt-2 text-[13.5px] leading-relaxed text-ink">{d.dropReason}</p>
+                      </div>
                     </motion.article>
                   ))
-                : visible.map((q) => (
+                : visible.map((q, i) => (
                     <LedgerRow
                       key={q.id}
                       quote={q}
-                      number={indexOf.get(q.id) ?? 0}
+                      number={indexOf.get(q.id) ?? i + 1}
+                      order={i}
                       active={q.id === activeQuoteId}
                       override={overrides.get(q.id)}
                       onSelect={() => selectQuote(q.id)}
@@ -192,20 +228,21 @@ export function EvidenceStage({
                     />
                   ))}
             </AnimatePresence>
-            {filter.kind !== "dropped" && visible.length === 0 && <p className="p-8 text-center text-[14px] text-graphite">No quotes match this filter.</p>}
+            {filter.kind !== "dropped" && visible.length === 0 && <p className="p-8 text-center text-[13px] text-graphite">No quotes in this view.</p>}
             {filter.kind === "dropped" && analysis.droppedQuotes.length === 0 && (
-              <p className="p-8 text-center text-[14px] text-graphite">Every quote matched the transcript exactly. Nothing was removed.</p>
+              <p className="p-8 text-center text-[13px] text-graphite">Every quote the model returned matched the transcript exactly.</p>
             )}
           </div>
         </section>
 
-        <Reader analysis={analysis} activeQuoteId={activeQuoteId} onSelectQuote={selectFromReader} overrides={overrides} indexOf={indexOf} />
+        {/* ---------------- reader */}
+        <Reader analysis={analysis} activeQuoteId={activeQuoteId} onSelectQuote={selectQuote} overrides={overrides} indexOf={indexOf} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-[60ch] text-[14px] text-graphite">Disagree with a grade? Use “Change grade” on any quote. Your changes are recorded in the final brief.</p>
+      <div className="flex items-center justify-between gap-4 border-t border-ink pt-5">
+        <p className="max-w-[60ch] text-[13px] text-graphite">Disagree with a grade? Open a row and override it with a reason. Your overrides go into the final brief.</p>
         <Button variant="ink" size="lg" onClick={onContinue}>
-          Compare with your prediction <ArrowRight className="h-4 w-4" />
+          Measure the gap <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
@@ -213,45 +250,7 @@ export function EvidenceStage({
 }
 
 // ===========================================================================
-function CaughtBanner({ analysis, onShow }: { analysis: AnalyzeResponse; onShow: () => void }) {
-  const n = analysis.droppedQuotes.length;
-  return (
-    <section
-      role="alert"
-      aria-label="Fabricated quotes caught"
-      className="rounded-md border-2 border-vermilion-ink bg-vermilion-soft px-5 py-4"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[16px] font-semibold text-vermilion-ink">
-          <Ban className="h-5 w-5" aria-hidden="true" />
-          Caught: the AI made up {n === 1 ? "a quote" : `${n} quotes`} that no one said
-        </p>
-        <button type="button" onClick={onShow} className="text-[13px] font-semibold text-vermilion-ink underline underline-offset-4">
-          Show in quote list
-        </button>
-      </div>
-      <p className="mt-1 text-[14px] text-ink">
-        {n === 1 ? "It was" : "They were"} checked word for word against the transcripts, not found, and removed before scoring.
-      </p>
-      <ul className="mt-3 grid gap-2">
-        {analysis.droppedQuotes.map((d) => (
-          <li key={d.id} className="rounded-md border border-vermilion-ink/30 bg-sheet px-4 py-3">
-            <p className="text-[15px] leading-relaxed text-ink-soft line-through decoration-vermilion-ink decoration-2">“{d.claimedQuote}”</p>
-            <p className="mt-1 text-[13px] text-ink">
-              <span className="font-semibold text-vermilion-ink">
-                Claimed from {d.excerptId} ({d.participantId}):
-              </span>{" "}
-              {d.dropReason}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-// ===========================================================================
-function Summary({
+function Instruments({
   analysis,
   gradeOf,
   filter,
@@ -264,104 +263,150 @@ function Summary({
 }) {
   const c = analysis.composition;
   const total = Math.max(analysis.verifiedQuotes.length, 1);
-  // Computed from the effective grades, so the founder's overrides update every number together.
-  const hardCount = analysis.verifiedQuotes.filter((q) => GRADE_META[gradeOf(q)].hard).length;
-  const hardPct = analysis.verifiedQuotes.length ? Math.round((hardCount / analysis.verifiedQuotes.length) * 100) : 0;
   const byGrade = GRADE_ORDER.map((g) => ({ grade: g, n: analysis.verifiedQuotes.filter((q) => gradeOf(q) === g).length })).filter((x) => x.n > 0);
-  const people = useMemo(() => {
-    const ex = new Map<string, number>();
-    for (const e of analysis.excerpts) ex.set(e.participantId, (ex.get(e.participantId) ?? 0) + 1);
-    return [...ex.entries()].map(([pid, n]) => ({ pid, excerpts: n, quotes: analysis.verifiedQuotes.filter((q) => q.participantId === pid).length }));
+  const hardPct = Math.round(c.hardEvidenceRatio * 100);
+
+  const speakerRows = useMemo(() => {
+    const excerptCount = new Map<string, number>();
+    for (const e of analysis.excerpts) excerptCount.set(e.participantId, (excerptCount.get(e.participantId) ?? 0) + 1);
+    return [...excerptCount.entries()].map(([pid, ex]) => ({
+      pid,
+      excerpts: ex,
+      quotes: analysis.verifiedQuotes.filter((q) => q.participantId === pid).length,
+    }));
   }, [analysis]);
-  const maxQuotes = Math.max(...people.map((p) => p.quotes), 1);
   const signal = SIGNAL_META[analysis.calibration.evidenceSignal];
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1.3fr_1.1fr_0.8fr_1fr]">
-      <Panel className="p-5">
-        <p className="text-[14px] font-semibold text-graphite">Hard evidence</p>
-        <p className="mt-1 text-[32px] font-semibold leading-tight text-teal-ink">
-          <Odometer value={hardPct} suffix="%" />
-        </p>
-        <p className="text-[14px] text-ink-soft">
-          {hardCount} of {analysis.verifiedQuotes.length} quotes describe something people actually did.
-          {analysis.verifiedQuotes.some((q) => gradeOf(q) !== q.grade) && <span className="block text-[13px] text-graphite">Includes your grade changes.</span>}
-        </p>
-        <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden="true">
-          {byGrade.map(({ grade, n }) => (
-            <span key={grade} style={{ flexGrow: n }} className={cn("basis-0", GRADE_META[grade].hard ? "bg-teal-ink" : "hatch bg-fog-soft")} />
-          ))}
+    <div className="grid border border-ink bg-sheet sm:grid-cols-2 xl:grid-cols-[1.35fr_1.1fr_0.7fr_0.7fr]">
+      {/* signal vs noise */}
+      <div className="border-b border-ink p-5 sm:border-r xl:border-b-0">
+        <div className="flex items-baseline justify-between">
+          <Meta className="text-ink">Signal vs noise</Meta>
+          <span className="font-mono text-[11px] text-graphite tnum">
+            {c.hardEvidenceCount} hard / {c.softNoiseCount} noise
+          </span>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Filter by grade">
-          {byGrade.map(({ grade, n }) => {
-            const on = filter.kind === "grade" && filter.grade === grade;
+        <div className="mt-2 flex items-end gap-3">
+          <span className="font-display text-[64px] leading-[0.8] text-teal-ink">
+            <Odometer value={hardPct} suffix="%" />
+          </span>
+          <span className="pb-1 text-[13.5px] leading-snug text-ink-soft">
+            of verified quotes are things people <em className="not-italic font-semibold text-ink">did</em>.
+          </span>
+        </div>
+        <div className="mt-4 flex h-8 gap-[2px]" role="group" aria-label="Quotes by grade. Click a band to filter.">
+          {byGrade.map(({ grade, n }, i) => {
+            const meta = GRADE_META[grade];
+            const selected = filter.kind === "grade" && filter.grade === grade;
             return (
-              <button
+              <motion.button
                 key={grade}
                 type="button"
-                onClick={() => onFilter(on ? { kind: "all" } : { kind: "grade", grade })}
-                aria-pressed={on}
+                onClick={() => onFilter(selected ? { kind: "all" } : { kind: "grade", grade })}
+                title={`${meta.label}: ${n}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.1 + i * 0.06 }}
+                style={{ flexGrow: n, originX: 0 }}
                 className={cn(
-                  "rounded px-2 py-1 text-[12px] font-semibold transition-colors",
-                  on ? "bg-ink text-white" : GRADE_META[grade].hard ? "bg-teal-soft text-teal-ink hover:bg-teal-soft/70" : "bg-fog-soft text-fog-ink hover:bg-vellum",
+                  "relative basis-0 border border-ink transition-[filter]",
+                  meta.hard ? "bg-teal" : "hatch bg-fog-soft",
+                  selected && "outline outline-2 outline-offset-2 outline-ink",
+                  "hover:brightness-95",
                 )}
               >
-                {GRADE_META[grade].label} {n}
-              </button>
+                <span className={cn("absolute inset-0 grid place-items-center font-mono text-[11px] font-bold", meta.hard ? "text-sheet" : "text-ink")}>
+                  {n / total > 0.06 ? meta.code : ""}
+                </span>
+              </motion.button>
             );
           })}
         </div>
-      </Panel>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.06em] text-graphite">
+          {byGrade.map(({ grade, n }) => (
+            <span key={grade} className="tnum">
+              {GRADE_META[grade].code} {GRADE_META[grade].label} {n}
+            </span>
+          ))}
+        </div>
+      </div>
 
-      <Panel className="p-5">
-        <p className="text-[14px] font-semibold text-graphite">People interviewed</p>
-        <p className="mt-1 text-[32px] font-semibold leading-tight">
-          <Odometer value={c.uniqueParticipants} />
-          <span className="ml-2 text-[15px] font-medium text-graphite">in {c.totalExcerpts} interviews</span>
-        </p>
-        <div className="mt-2 grid gap-1.5">
-          {people.map((p) => {
-            const on = filter.kind === "speaker" && filter.pid === p.pid;
+      {/* speaker concentration */}
+      <div className="border-b border-ink p-5 xl:border-r xl:border-b-0">
+        <div className="flex items-baseline justify-between">
+          <Meta className="text-ink">Voices</Meta>
+          <span className="font-mono text-[11px] text-graphite tnum">
+            {c.uniqueParticipants} people / {c.totalExcerpts} excerpts
+          </span>
+        </div>
+        <div className="mt-3 grid gap-1.5">
+          {speakerRows.map((row, i) => {
+            const selected = filter.kind === "speaker" && filter.pid === row.pid;
+            const dup = row.excerpts > 1;
             return (
               <button
-                key={p.pid}
+                key={row.pid}
                 type="button"
-                onClick={() => onFilter(on ? { kind: "all" } : { kind: "speaker", pid: p.pid })}
-                aria-pressed={on}
-                aria-label={`${p.pid}: ${p.quotes} quotes from ${p.excerpts} interview(s). Show only ${p.pid}`}
-                className={cn("grid grid-cols-[44px_1fr_auto] items-center gap-2 rounded px-1 py-0.5 text-left", on && "bg-yolk-soft")}
+                onClick={() => onFilter(selected ? { kind: "all" } : { kind: "speaker", pid: row.pid })}
+                className={cn("group grid grid-cols-[52px_1fr_30px] items-center gap-2 text-left", selected && "bg-yolk/60")}
               >
-                <span className="font-mono text-[13px] font-semibold">{p.pid}</span>
-                <span className="h-2.5 overflow-hidden rounded-full bg-vellum">
-                  <span className={cn("block h-full rounded-full", p.excerpts > 1 ? "bg-yolk-ink" : "bg-ink-soft")} style={{ width: `${(p.quotes / maxQuotes) * 100}%` }} />
+                <span className="font-mono text-[11.5px] font-semibold tnum">
+                  {row.pid}
+                  {dup && <span className="ml-1 text-vermilion-ink">×{row.excerpts}</span>}
                 </span>
-                <span className="text-[13px] text-graphite tnum">
-                  {p.quotes} quotes{p.excerpts > 1 ? `, ${p.excerpts} interviews` : ""}
+                <span className="h-3 border border-ink/80 bg-paper">
+                  <motion.span
+                    className={cn("block h-full", dup ? "bg-vermilion" : "bg-ink-soft")}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: row.quotes / total }}
+                    transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.15 + i * 0.05 }}
+                    style={{ originX: 0, width: "100%" }}
+                  />
                 </span>
+                <span className="text-right font-mono text-[11.5px] text-graphite tnum">{row.quotes}</span>
               </button>
             );
           })}
         </div>
-      </Panel>
-
-      <Panel className={cn("p-5", c.droppedQuoteCount > 0 && "border-vermilion-ink/40")}>
-        <p className="text-[14px] font-semibold text-graphite">Fake quotes removed</p>
-        <p className={cn("mt-1 text-[32px] font-semibold leading-tight", c.droppedQuoteCount ? "text-vermilion-ink" : "text-ink")}>
-          <Odometer value={c.droppedQuoteCount} />
+        <p className={cn("mt-3 text-[13px] leading-snug", c.duplicateParticipantsDetected.length ? "text-vermilion-ink" : "text-graphite")}>
+          {c.duplicateParticipantsDetected.length
+            ? `${c.duplicateParticipantsDetected.map((d) => d.participantId).join(" and ")} speak more than once. Repeated voices count as one person.`
+            : "Every excerpt is a different person."}
         </p>
-        <p className="text-[14px] text-ink-soft">Quotes the AI returned that were not in the transcript.</p>
-        {c.droppedQuoteCount > 0 && (
-          <button type="button" onClick={() => onFilter({ kind: "dropped" })} className="mt-2 text-[13px] font-semibold text-vermilion-ink underline underline-offset-4">
-            See what was removed
-          </button>
-        )}
-      </Panel>
+      </div>
 
-      <Panel className={cn("p-5", signal.bg)}>
-        <p className="text-[14px] font-semibold text-graphite">Overall signal</p>
-        <p className={cn("mt-1 text-[28px] font-semibold leading-tight", signal.text)}>{signal.label}</p>
-        <p className="mt-1 text-[14px] text-ink">{signal.summary}</p>
-      </Panel>
+      {/* verifier + signal */}
+      <>
+        <div className="border-ink p-5 max-sm:border-b sm:border-r">
+          <Meta className="text-ink">Verifier</Meta>
+          <div className="mt-1 flex items-center gap-3">
+            <span className="font-display text-[48px] leading-none text-vermilion-ink">
+              <Odometer value={c.droppedQuoteCount} />
+            </span>
+            {c.droppedQuoteCount > 0 && (
+              <motion.span
+                initial={{ scale: 1.8, opacity: 0, rotate: -14 }}
+                animate={{ scale: 1, opacity: 1, rotate: -6 }}
+                transition={{ type: "spring", stiffness: 520, damping: 16, delay: 0.45 }}
+                className="border-2 border-vermilion px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-vermilion-ink"
+              >
+                Caught
+              </motion.span>
+            )}
+          </div>
+          <p className="mt-1 text-[12.5px] leading-snug text-graphite">fabricated quote(s) dropped. {c.totalVerifiedQuotes} matched word for word.</p>
+        </div>
+        <div className="p-5" style={{ backgroundColor: `${signal.color}1f` }}>
+          <Meta className="text-ink">Observed signal</Meta>
+          <p className="font-display mt-1 text-[34px] uppercase leading-none" style={{ color: signal.color === "#f15a30" ? "#c23d17" : signal.color }}>
+            {signal.label}
+          </p>
+          <p className="mt-1 text-[12.5px] text-graphite">
+            {c.hardSupportingUniqueParticipants} {c.hardSupportingUniqueParticipants === 1 ? "person gives" : "people give"} hard support
+          </p>
+        </div>
+      </>
     </div>
   );
 }
@@ -370,6 +415,7 @@ function Summary({
 function LedgerRow({
   quote,
   number,
+  order,
   active,
   override,
   onSelect,
@@ -378,6 +424,7 @@ function LedgerRow({
 }: {
   quote: VerifiedQuote;
   number: number;
+  order: number;
   active: boolean;
   override?: QuoteOverride;
   onSelect: () => void;
@@ -388,53 +435,61 @@ function LedgerRow({
   const [draft, setDraft] = useState<EvidenceGrade>(override?.newGrade ?? quote.grade);
   const [reason, setReason] = useState(override?.reason ?? "");
   const grade = override?.newGrade ?? quote.grade;
+  const hard = GRADE_META[grade].hard;
 
   return (
     <motion.article
       id={`row-${quote.id}`}
       layout
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, x: -8 }}
+      animate={{ opacity: 1, x: 0, transition: { delay: Math.min(order, 8) * 0.03, duration: 0.22, ease: EASE_OUT } }}
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
-      className={cn(
-        "border-b border-rule border-l-4 transition-colors",
-        active ? "border-l-ink bg-yolk-soft" : GRADE_META[grade].hard ? "border-l-teal-ink/60 bg-sheet hover:bg-paper" : "border-l-transparent bg-paper/70 hover:bg-paper",
-      )}
+      className={cn("relative grid grid-cols-[48px_1fr] border-b border-rule transition-colors", active ? "bg-yolk-soft" : "hover:bg-paper/70")}
     >
-      <button type="button" onClick={onSelect} aria-pressed={active} className="block w-full px-4 pt-3.5 pb-2 text-left">
-        <span className="flex items-baseline gap-3">
-          <span className="font-mono text-[13px] font-semibold text-graphite tnum">{`#${String(number).padStart(2, "0")}`}</span>
-          <span className={cn("text-[15px] leading-relaxed", GRADE_META[grade].hard ? "font-medium text-ink" : "text-ink-soft")}>“{quote.quote}”</span>
-        </span>
-      </button>
-      <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pl-[52px]">
-        <GradeTag grade={grade} edited={Boolean(override)} />
-        <span className={cn("rounded px-2 py-0.5 text-[12px] font-semibold", quote.stance === "contradicts" ? "bg-vermilion-soft text-vermilion-ink" : "bg-vellum text-ink-soft")}>
-          {STANCE_LABEL[quote.stance]}
-        </span>
-        <span className="text-[13px] text-graphite">
-          {quote.participantId}, {quote.excerptId} line {quote.lineNumber}
-        </span>
-        <button type="button" onClick={() => setEditing((e) => !e)} aria-expanded={editing} className="ml-auto flex items-center gap-1 rounded px-2 py-1 text-[13px] font-semibold text-ink-soft hover:bg-vellum hover:text-ink">
-          <PencilLine className="h-3.5 w-3.5" /> {override ? "Edit change" : "Change grade"}
+      {active && <motion.span layoutId="ledger-active" transition={SPRING} className="absolute inset-y-0 left-0 w-[4px] bg-ink" />}
+      <span className={cn("border-r border-rule pt-4 text-center font-mono text-[12px] font-semibold tnum", hard ? "text-teal-ink" : "text-graphite")}>
+        {String(number).padStart(2, "0")}
+      </span>
+      <div>
+        <button type="button" onClick={onSelect} aria-pressed={active} className="block w-full px-4 pt-4 pb-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vermilion">
+          <p className={cn("text-[14.5px] leading-relaxed", hard ? "font-medium text-ink" : "text-ink-soft")}>“{quote.quote}”</p>
         </button>
-      </div>
-      <AnimatePresence initial={false}>
-        {editing && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="overflow-hidden"
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
+          <GradeTag grade={grade} edited={Boolean(override)} />
+          <span
+            className={cn(
+              "font-mono text-[11px] font-semibold uppercase tracking-[0.08em]",
+              quote.stance === "contradicts" ? "bg-vermilion-chip px-1.5 py-[3px] text-ink" : quote.stance === "supports" ? "text-ink-soft" : "text-graphite",
+            )}
           >
-            <div className="mx-4 mb-4 rounded-md border border-rule bg-paper p-3">
-              <p className="text-[14px] text-ink-soft">
-                AI grade: <span className="font-semibold text-ink">{GRADE_META[quote.grade].label}</span>. {quote.reason}
-              </p>
-              <fieldset className="mt-2">
-                <legend className="text-[13px] font-semibold">Your grade</legend>
-                <div className="mt-1 flex flex-wrap gap-1.5">
+            {STANCE_LABEL[quote.stance]}
+          </span>
+          <span className="font-mono text-[11px] text-graphite tnum">
+            {quote.excerptId} · L{quote.lineNumber} · {quote.participantId}
+          </span>
+          <button
+            type="button"
+            onClick={() => setEditing((e) => !e)}
+            aria-expanded={editing}
+            className="ml-auto flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft hover:text-ink"
+          >
+            <PencilLine className="h-3 w-3" /> {override ? "Edit" : "Override"}
+          </button>
+        </div>
+        <AnimatePresence initial={false}>
+          {editing && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              <div className="mx-4 mb-4 border border-ink bg-paper p-3">
+                <p className="text-[13px] text-graphite">
+                  Model: <span className="font-semibold text-ink">{GRADE_META[quote.grade].label}</span>. {quote.reason}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Your grade">
                   {GRADE_ORDER.map((g) => (
                     <button
                       key={g}
@@ -442,50 +497,50 @@ function LedgerRow({
                       role="radio"
                       aria-checked={draft === g}
                       onClick={() => setDraft(g)}
-                      className={cn("rounded border px-2 py-1 text-[13px] font-semibold", draft === g ? "border-ink bg-ink text-white" : "border-rule-strong bg-sheet hover:border-ink")}
+                      className={cn(
+                        "border px-1.5 py-1 font-mono text-[11px] font-semibold uppercase",
+                        draft === g ? (GRADE_META[g].hard ? "border-teal bg-teal-ink text-sheet" : "border-ink bg-ink text-paper") : "border-rule-strong text-ink-soft hover:border-ink",
+                      )}
                     >
                       {GRADE_META[g].label}
                     </button>
                   ))}
                 </div>
-              </fieldset>
-              <label htmlFor={`reason-${quote.id}`} className="mt-3 block text-[13px] font-semibold">
-                Why do you disagree? (required)
-              </label>
-              <input id={`reason-${quote.id}`} value={reason} onChange={(e) => setReason(e.target.value)} className={cn(inputClass, "mt-1 py-2 text-[14px]")} />
-              <div className="mt-3 flex justify-end gap-2">
-                {override && (
+                <input aria-label="Why you disagree" placeholder="Why you disagree (required)" value={reason} onChange={(e) => setReason(e.target.value)} className={cn(inputClass, "mt-2 py-2 text-[13px]")} />
+                <div className="mt-2 flex justify-end gap-2">
+                  {override && (
+                    <Button
+                      size="sm"
+                      variant="quiet"
+                      onClick={() => {
+                        onRemoveOverride(quote.id);
+                        notify(`Quote №${String(number).padStart(2, "0")} restored to the model grade: ${GRADE_META[quote.grade].label}`, { target: `row-${quote.id}`, where: "Ledger", noScroll: true });
+                        setDraft(quote.grade);
+                        setReason("");
+                        setEditing(false);
+                      }}
+                    >
+                      Restore model grade
+                    </Button>
+                  )}
                   <Button
                     size="sm"
-                    variant="quiet"
+                    variant="ink"
+                    disabled={!reason.trim() || draft === quote.grade}
                     onClick={() => {
-                      onRemoveOverride(quote.id);
-                      notify(`Quote #${String(number).padStart(2, "0")} set back to the AI grade: ${GRADE_META[quote.grade].label}`, { target: `row-${quote.id}`, where: "Quote list" });
-                      setDraft(quote.grade);
-                      setReason("");
+                      onSetOverride({ quoteId: quote.id, originalGrade: quote.grade, newGrade: draft, reason: reason.trim() });
+                      notify(`Quote №${String(number).padStart(2, "0")} regraded: ${GRADE_META[quote.grade].label} to ${GRADE_META[draft].label}`, { tone: "belief", target: `row-${quote.id}`, where: "Ledger and brief", noScroll: true });
                       setEditing(false);
                     }}
                   >
-                    Use AI grade
+                    Save override
                   </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="ink"
-                  disabled={!reason.trim() || draft === quote.grade}
-                  onClick={() => {
-                    onSetOverride({ quoteId: quote.id, originalGrade: quote.grade, newGrade: draft, reason: reason.trim() });
-                    notify(`Quote #${String(number).padStart(2, "0")} changed from ${GRADE_META[quote.grade].label} to ${GRADE_META[draft].label}`, { tone: "belief", target: `row-${quote.id}`, where: "Quote list and brief" });
-                    setEditing(false);
-                  }}
-                >
-                  Save change
-                </Button>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </motion.article>
   );
 }
@@ -557,81 +612,85 @@ function Reader({
   }, [activeQuoteId, excerptId]);
 
   if (!excerpt) return null;
-  const sameCount = analysis.excerpts.filter((e) => e.participantId === excerpt.participantId).length;
+  const dupCount = analysis.excerpts.filter((e) => e.participantId === excerpt.participantId).length;
 
   return (
-    <section id="reader" aria-label="Transcript" className="flex min-h-0 flex-col">
-      <div className="flex gap-1 overflow-x-auto border-b border-rule px-3 py-2.5 scroll-ledger" role="tablist" aria-label="Interviews">
+    <section id="reader" aria-label="Source transcript" className="flex min-h-0 flex-col">
+      <div className="flex items-stretch overflow-x-auto border-b border-ink scroll-ledger" role="tablist" aria-label="Excerpts">
         {analysis.excerpts.map((e, i) => {
-          const on = e.id === excerpt.id;
+          const selected = e.id === excerpt.id;
           return (
             <button
               key={e.id}
               type="button"
               role="tab"
-              aria-selected={on}
+              aria-selected={selected}
               onClick={() => setExcerptId(e.id)}
-              className={cn("h-8 shrink-0 rounded-md px-2.5 text-[13px] font-semibold transition-colors", on ? "bg-ink text-white" : "text-ink-soft hover:bg-vellum")}
+              className={cn(
+                "relative shrink-0 border-r border-rule px-3 py-3 font-mono text-[11.5px] font-semibold tnum transition-colors",
+                selected ? "bg-ink text-paper" : "text-graphite hover:text-ink",
+              )}
             >
-              Interview {i + 1} · {e.participantId}
+              E{String(i + 1).padStart(2, "0")} · {e.participantId}
             </button>
           );
         })}
       </div>
-      <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-2.5">
-        <p className="truncate text-[14px] font-semibold">{excerpt.participantLabel}</p>
-        {sameCount > 1 && <span className="shrink-0 rounded bg-yolk-soft px-2 py-0.5 text-[12px] font-semibold text-yolk-ink">Same person in {sameCount} interviews</span>}
+      <div className="flex items-baseline justify-between gap-3 border-b border-rule px-5 py-2.5">
+        <p className="truncate text-[13.5px] font-semibold">{excerpt.participantLabel}</p>
+        {dupCount > 1 && <span className="shrink-0 bg-vermilion-chip px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase">same voice ×{dupCount}</span>}
       </div>
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto py-3 scroll-ledger max-lg:max-h-[60vh]">
-        {lines.map((segments, li) => (
-          <div key={`${excerpt.id}-${li}`} className="grid grid-cols-[3rem_1fr] pr-5 text-[15px] leading-[1.9]">
-            <span className="select-none pr-3 text-right font-mono text-[12px] leading-[2.4] text-graphite tnum">{li + 1}</span>
-            <span className="whitespace-pre-wrap break-words text-ink-soft">
-              {segments.length === 0 && "\u00a0"}
-              {segments.map((seg, i) =>
-                seg.quote ? (
-                  <mark
-                    key={i}
-                    data-quote-id={seg.quote.id}
-                    tabIndex={0}
-                    role="button"
-                    aria-pressed={seg.quote.id === activeQuoteId}
-                    aria-label={`Quote #${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")}: select in quote list`}
-                    onClick={() => onSelectQuote(seg.quote!.id)}
-                    onKeyDown={(ev) => {
-                      if (ev.key === "Enter" || ev.key === " ") {
-                        ev.preventDefault();
-                        onSelectQuote(seg.quote!.id);
-                      }
-                    }}
-                    title={`Quote #${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")}, ${GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].label}`}
-                    className={cn(
-                      "mark-span cursor-pointer bg-transparent text-ink",
-                      GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].hard ? "mark-hard is-hard" : "mark-soft",
-                      seg.quote.id === activeQuoteId && "mark-active",
-                    )}
-                  >
-                    {seg.text}
-                  </mark>
-                ) : (
-                  <span key={i}>{seg.text}</span>
-                ),
-              )}
-            </span>
-          </div>
-        ))}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={excerpt.id}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.08 } }}
+            transition={{ duration: 0.18 }}
+            className="font-mono text-[13px] leading-[2.05]"
+          >
+            {lines.map((segments, li) => (
+              <div key={li} className="grid grid-cols-[3.25rem_1fr] pr-5">
+                <span className="select-none border-r border-rule pr-3 text-right text-[11.5px] text-graphite tnum">{li + 1}</span>
+                <span className="whitespace-pre-wrap break-words pl-4 text-ink-soft">
+                  {segments.length === 0 && "\u00a0"}
+                  {segments.map((seg, i) =>
+                    seg.quote ? (
+                      <mark
+                        key={i}
+                        data-quote-id={seg.quote.id}
+                        onClick={() => onSelectQuote(seg.quote!.id)}
+                        title={`№${String(indexOf.get(seg.quote.id) ?? 0).padStart(2, "0")} · ${GRADE_META[seg.quote.grade].label}`}
+                        className={cn(
+                          "mark-span bg-transparent text-ink",
+                          GRADE_META[overrides.get(seg.quote.id)?.newGrade ?? seg.quote.grade].hard ? "mark-hard is-hard" : "mark-soft",
+                          seg.quote.id === activeQuoteId && "mark-active",
+                        )}
+                      >
+                        {seg.text}
+                      </mark>
+                    ) : (
+                      <span key={i}>{seg.text}</span>
+                    ),
+                  )}
+                </span>
+              </div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
-      <div className="flex flex-wrap items-center gap-4 border-t border-rule px-5 py-2.5 text-[13px] text-graphite">
+      <div className="flex items-center gap-4 border-t border-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-graphite">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-teal/40" /> Hard evidence
+          <span className="h-2 w-4 bg-teal/40" /> hard
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-fog" /> Soft noise
+          <span className="h-2 w-4 bg-fog" /> noise
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-yolk" /> Selected
+          <span className="h-2 w-4 bg-yolk" /> selected
         </span>
-        <span className="ml-auto">{analysis.piiRedactionSummary.redactedCount} personal details hidden</span>
+        <span className="ml-auto">{analysis.piiRedactionSummary.redactedCount} PII redacted</span>
       </div>
     </section>
   );

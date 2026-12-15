@@ -21,10 +21,8 @@ export interface FeedbackOptions {
   /** Plain-language location shown in the ticker, e.g. "Ledger" or "Seal checklist". */
   where?: string;
   tone?: FeedbackTone;
-  /** Deprecated: scrolling is now opt-in. Kept so older calls still type-check. */
+  /** Skip scrolling the target into view. */
   noScroll?: boolean;
-  /** Scroll the target into view if it is off screen. Off by default so the page never jumps. */
-  scroll?: boolean;
 }
 
 interface Detail extends FeedbackOptions {
@@ -39,7 +37,7 @@ export function notify(message: string, options: FeedbackOptions = {}): void {
 }
 
 const TONE_BAR: Record<FeedbackTone, string> = {
-  neutral: "bg-white/60",
+  neutral: "bg-paper",
   hard: "bg-teal",
   alert: "bg-vermilion",
   belief: "bg-yolk",
@@ -52,14 +50,14 @@ const TONE_HAPTIC: Record<FeedbackTone, number | number[]> = {
   belief: 16,
 };
 
-function pulse(id: string, scroll?: boolean) {
+function pulse(id: string, noScroll?: boolean) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove("flash-target");
   void el.offsetWidth; // restart the animation if it is already running
   el.classList.add("flash-target");
   window.setTimeout(() => el.classList.remove("flash-target"), 950);
-  if (!scroll) return;
+  if (noScroll) return;
   const rect = el.getBoundingClientRect();
   const hidden = rect.bottom < 70 || rect.top > window.innerHeight - 40;
   if (hidden) {
@@ -87,7 +85,7 @@ export function FeedbackLayer({ hapticsEnabled }: { hapticsEnabled: boolean }) {
       timer.current = window.setTimeout(() => setNotice(null), 2800);
       if (detail.target) {
         // Two frames so the DOM reflects the state change before we pulse it.
-        window.requestAnimationFrame(() => window.requestAnimationFrame(() => pulse(detail.target!, detail.scroll)));
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => pulse(detail.target!, detail.noScroll)));
       }
     };
     window.addEventListener(EVENT, onNotify);
@@ -102,7 +100,7 @@ export function FeedbackLayer({ hapticsEnabled }: { hapticsEnabled: boolean }) {
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {live}
       </div>
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[65] flex justify-center px-4 lg:pl-[264px]" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[65] flex justify-center px-4 lg:pl-[272px]" aria-hidden="true">
         <AnimatePresence mode="popLayout">
           {notice && (
             <motion.div
@@ -110,12 +108,12 @@ export function FeedbackLayer({ hapticsEnabled }: { hapticsEnabled: boolean }) {
               initial={{ opacity: 0, y: 14, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: EASE_OUT } }}
               exit={{ opacity: 0, y: 8, transition: { duration: 0.12, ease: EASE_IN } }}
-              className="flex max-w-[560px] flex-col items-stretch overflow-hidden rounded-md border border-ink sm:flex-row bg-ink text-paper shadow-[0_8px_24px_-8px_rgb(37_49_34_/_0.35)]"
+              className="flex max-w-[560px] items-stretch border-2 border-ink bg-ink text-paper shadow-[6px_6px_0_0_rgb(37_49_34_/_0.25)]"
             >
-              <span className={cn("h-1.5 shrink-0 sm:h-auto sm:w-2", TONE_BAR[notice.tone ?? "neutral"])} />
-              <span className="px-4 py-3 text-[15px] font-medium leading-snug">{notice.message}</span>
+              <span className={cn("w-2 shrink-0", TONE_BAR[notice.tone ?? "neutral"])} />
+              <span className="px-4 py-3 text-[14.5px] font-medium leading-snug">{notice.message}</span>
               {notice.where && (
-                <span className="flex shrink-0 items-center border-t border-white/20 px-4 pb-2.5 sm:border-t-0 sm:border-l sm:px-3 sm:pb-0 text-[13px] font-semibold text-yolk">
+                <span className="flex shrink-0 items-center border-l border-paper/25 px-3 font-mono text-[12px] font-semibold uppercase tracking-[0.06em] text-yolk">
                   → {notice.where}
                 </span>
               )}
