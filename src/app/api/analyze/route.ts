@@ -1,6 +1,7 @@
 import { analyzeEvidence, analyzeRequestSchema, ReplayUnavailableError } from "@/lib/llm";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function POST(request: Request): Promise<Response> {
   let body: unknown;

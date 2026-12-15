@@ -165,8 +165,6 @@ export function EvidenceGateApp() {
       .then((data: HealthInfo | null) => {
         if (!alive || !data) return;
         setHealth(data);
-        const saved = Boolean(window.localStorage.getItem(STORAGE_KEY));
-        if (!saved && (data.runtimeProviders?.groqConfigured || data.runtimeProviders?.openrouterConfigured)) setMode("live");
       })
       .catch(() => {});
     return () => {
