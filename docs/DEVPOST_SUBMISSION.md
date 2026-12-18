@@ -1,11 +1,13 @@
 # Devpost page — ready to paste
 
-Paste the sections below into the English Devpost project page. Do not remove the bracketed placeholders. Replace them only with real values.
+Paste the sections below into the English Devpost project page. One slot stays empty on purpose:
 
-- `https://factseal.vercel.app/` — Hobby deploy with **no** Groq key, Replay working.
-- `https://github.com/AnkitAg80/EvidenceGate` — this repo, public, no `.env.local`.
-- `[INSERT YOUTUBE OR VIMEO URL]` — public, **≤ 3:00**, script in `DEMO_VIDEO_SCRIPT.md` (the script itself is ≤ 2:50).
-- `[INSERT MEASURED BENCHMARK TABLE]` — from `benchmark/benchmark_results.csv` after the protocol in `benchmark/TIME_SAVED_PROTOCOL.md` has been run. **If the CSV is empty, leave the placeholder. Do not type a minute count from memory.**
+- `[INSERT YOUTUBE OR VIMEO URL]` — public, **≤ 3:00**, script in `DEMO_VIDEO_SCRIPT.md` (the spoken script is 2:50).
+
+Token counts below are the 18 December 2026 live measurement. The time-saved section is a separate engineering estimate. `benchmark/benchmark_results.csv` is header-only. Do not type clocked minutes into it.
+
+- Try it: `https://factseal.vercel.app/` — spine defaults to Replay (0 calls, $0.00). `GET /api/health` on 18 December 2026 returned `groqConfigured: true` and `openrouterConfigured: true`, so **Live** is real free-tier inference at $0.00.
+- Source: `https://github.com/AnkitAg80/EvidenceGate` — this repo, public, no `.env.local`.
 
 ---
 
@@ -19,27 +21,27 @@ Lock what you believe about a customer interview, then see how much of it was co
 
 ## Elevator pitch
 
-FactSeal is a two-call agent for one early-stage founder step: deciding whether 6–8 discovery interviews actually support a feature bet. You lock a prediction and a confidence before any result appears. A free Groq model extracts quotes and grades them as past behavior, workarounds, commitments, opinions, compliments, or hypotheticals. Deterministic code drops any quote that is not in the transcript, counts unique people so one loud voice is not a crowd, and a second free model argues against your hypothesis. Export stays locked until you choose Test next, Proceed (with a written reason), or Park, and you write what evidence would change your mind. Judges can run the whole path with zero API keys.
+FactSeal is a two-call agent for one early-stage founder step: deciding whether 6–8 discovery interviews actually support a feature bet. You lock a prediction and a confidence before any result appears. A free Groq model extracts quotes and grades them as past behavior, workarounds, commitments, opinions, compliments, or hypotheticals. Deterministic code drops any quote that is not in the transcript, counts unique people so one loud voice is not a crowd, and a second free model argues against your hypothesis. Export stays sealed until you choose Test next, Proceed (with a written reason), or Park, name an assumption from this run, write what evidence would change your mind, and sign your name. Judges can run the whole path in Replay at zero model calls. The same public deploy can run Live on the free tier at $0.00.
 
 ## About — paste from here
 
 ### The problem
 
-Founders leave customer calls with a notebook full of “love it” and “we’d totally use that,” then schedule a sprint. Separating what someone **did** from what they said to be polite, and noticing that the same person said it three times, is the hour that should happen before anyone writes code. Generic summarizers skip that hour and hand back action items.
+Founders leave customer calls with a notebook full of “love it” and “we’d totally use that,” then schedule a sprint. Separating what someone **did** from what they said to be polite, and noticing that the same person said it twice, is the hour that should happen before anyone writes code. Generic summarizers skip that hour and hand back action items.
 
 ### What it does
 
 FactSeal runs one workflow:
 
-1. You enter one hypothesis, one segment, and the excerpts (or you load the synthetic pack `clinic-auto-reports`).
-2. You lock `survived` / `inconclusive` / `invalidated` and a confidence from 0 to 100. The board is still hidden.
-3. Call 1 (`openai/gpt-oss-20b` on Groq’s free tier) proposes quotes and Mom-Test grades.
+1. You enter one hypothesis, one segment, and the excerpts (or you load the synthetic pack **Clinic Auto-Reports**).
+2. You lock **Survived**, **Inconclusive**, or **Invalidated** and a confidence from 0 to 100. The board is still hidden. The button is **Lock belief & run audit**.
+3. Call 1 (`openai/gpt-oss-20b` on Groq’s free tier) proposes quotes and Mom-Test grades. Replay skips this call.
 4. Our code checks every quote as a substring, assigns line numbers, drops misses in red, and counts unique `participantId`s.
 5. Call 2 (`openai/gpt-oss-120b`) sees only the verified spans and states the best reason you are wrong, plus one cheap disconfirming experiment.
 6. A calibration line compares your locked confidence with the mix of hard evidence and compliments.
-7. You rule. The markdown brief exports only after the ruling, a challenged assumption, and a falsification sentence. There is no third model call and no email.
+7. You rule. The markdown brief exports only after the decision, a challenged assumption from this run, a falsification sentence, and your name. Proceed also needs a rationale. Proceeding on thin evidence (`hardEvidenceRatio < 0.4` or fewer than two people with hard support) also needs an override sentence. There is no third model call and no email.
 
-If Groq returns 429, we try one OpenRouter free model (`google/gemma-4-31b-it:free`) and then a clearly labeled Fixture Replay. With no key at all, Replay is the whole product. Replay is never presented as a fresh inference.
+If Groq returns 429, we try one OpenRouter free model (`google/gemma-4-31b-it:free`) and then a clearly labeled Fixture Replay. The spine **defaults to Replay** even though the public project has free keys configured. Replay is never presented as a fresh inference.
 
 ### Who it is for
 
@@ -47,70 +49,70 @@ An early-stage founder, including a student founder, who already has a handful o
 
 ### How to try it (free)
 
-- **Live judge link (no account, no key):** https://factseal.vercel.app/
-- Open the link, load **clinic-auto-reports**, stay on **Replay**, lock a prediction, turn on the dropped-quote demonstration, and try to export before you rule.
-- **Health check:** `https://factseal.vercel.app/api/health` returns `replayAvailable: true` and does not reveal secrets.
+- **Live judge link:** https://factseal.vercel.app/
+- Open the link. The run mode is **Replay**. Load **Clinic Auto-Reports**, lock a prediction, turn on **Plant a fake quote**, and try to export before you rule. That path is 0 model calls and $0.00. The evidence banner reads `Recorded fixture replay · 0 model calls · $0.00`. Each quote shows `Why <grade>:` without opening Override. **AI trace** (desktop) or the **REPLAY** button (phone) opens **Run log** / **AI trace**.
+- Optional: switch the spine to **Live**. The public project’s free Groq and OpenRouter keys are configured (`groqConfigured: true`, `openrouterConfigured: true`). Still $0.00. Do not paste real personal data. Do not add a card.
+- **Health check:** `https://factseal.vercel.app/api/health` returns `status: "ok"`, both provider booleans `true`, `replayAvailable: true`, and the three model ids. It does not reveal secrets.
 - **Code:** https://github.com/AnkitAg80/EvidenceGate
-- Local: `npm install`, `npm run dev`, do not set a key. Instructions are in `README.md`.
-- Optional live models: your own free Groq key in `.env.local` or in Vercel env. Do not add a payment method. Do not paste real personal data into the public URL.
+- Local: `npm install`, `npm run dev`, leave `.env.local` unset for Replay only. Instructions are in `README.md`. `vercel.json` sets API routes to 60 seconds on the Hobby plan.
 
 ### Human checkpoint
 
 The agent extracts, verifies, counts, and argues. The founder:
 
-- locks a prediction **before** seeing grades,
-- may override a grade only in writing (both grades stay on the brief),
-- chooses Test next, Proceed with rationale, or Park,
-- names at least one assumption they are willing to challenge,
+- locks a prediction **before** seeing grades (**Lock belief & run audit**),
+- may override a grade only in writing (button **Override**, reason required; both grades stay on the brief). The schema has `founderDismissed`; the screen has no dismiss control,
+- chooses **Test next**, **Proceed**, or **Park**,
+- names at least one assumption from this run,
 - writes the falsification condition,
 - signs their name.
 
-Proceeding when hard evidence is thin (`hardEvidenceRatio < 0.4` or fewer than two unique people with hard supporting quotes) requires an extra justification. Details: `docs/HUMAN_JUDGMENT.md` in the repo.
+Proceeding when hard evidence is thin (`hardEvidenceRatio < 0.4` or fewer than two unique people with hard supporting quotes) requires an extra justification, separate from the rationale. Test next and Park do not. Details: `docs/HUMAN_JUDGMENT.md`.
 
 ### Time saved
 
-We do not publish a number until we have clocked it.
+This is an engineering estimate, not a clocked study. The full before/after table is `docs/TIME_SAVED_REPORT.md`.
 
-**Protocol (run, do not estimate):** two builders, two synthetic packs of similar length, crossed so the person who hand-tagged a pack is not the person who “wins” it from memory. Clock starts when the excerpts are opened and stops when every planted issue has a written ruling (compliment pile, duplicate speaker, contradiction) plus a falsification sentence. Record whether each arm caught the planted signals. The agent arm includes reading the critic, not only waiting on the model.
+A careful manual pass on 6–8 discovery excerpts — tag quotes, check they are verbatim, dedupe speakers, separate hard behavior from compliments, steelman the counter-case, write the falsification brief — is about **35–50 minutes**. The same batch in FactSeal, including the mandatory human checkpoint, is about **10–15 minutes**. The reasonable saving is about **25–35 minutes per interview batch, about a 60–70% reduction**. The duplicate-speaker and compliment traps are on the board (**Voices**, grades, calibration arc), which is the quality side of the estimate.
 
-**Result:**
-
-[INSERT MEASURED BENCHMARK TABLE]
-
-If the agent arm is faster and catches less, we will say so. A small measured saving beats a fictional large one.
+The crossed blind protocol in `benchmark/TIME_SAVED_PROTOCOL.md` is specified and **has not been run**. `benchmark/benchmark_results.csv` ships with a header row and no data rows. We did not invent tester minutes, recall scores, or planted-signal hit rates. When human runs exist, they replace this estimate; they do not get back-filled from it. The protocol’s own pre-registered expectation (manual 25–40 min, tool 8–15 min) is also not a result.
 
 ### AI disclosure (short)
 
 | | |
 | :--- | :--- |
-| Runtime, Replay | No model. $0.00. |
-| Runtime, Live | Groq Free `openai/gpt-oss-20b` (extract), then Groq Free `openai/gpt-oss-120b` (devil’s advocate). 2 calls. Design budget about 6–9K tokens. `estimatedCostUsd: 0`. |
+| Runtime, Replay (the default, including on the public URL) | No model. 0 calls. $0.00. Recorded JSON. |
+| Runtime, Live (toggle; keys are configured on factseal.vercel.app) | Groq Free `openai/gpt-oss-20b` (extract), then Groq Free `openai/gpt-oss-120b` (devil’s advocate). `estimatedCostUsd: 0`. |
+| Measured live run, 18 Dec 2026, `POST /api/analyze`, Clinic Auto-Reports, Live, fake-quote on, Survived 82% | HTTP 200 in 4,104 ms. `isRecordedReplay: false`. 2 calls. 2,202 in + 2,180 out = **4,382 tokens**. Call 1: 1,758 ms, 1,476/1,477, `openai/gpt-oss-20b`, `ok`. Call 2: 1,710 ms, 726/703, `openai/gpt-oss-120b`, `ok`. 15 verified, 2 dropped, 4 people, hard ratio 0.2, critic `completed`, signal `contradicted`. |
+| If both free providers refuse | Labeled fixture replay, `isRecordedReplay: true`, `$0.00`. Seen the same day: Groq HTTP 400, then OpenRouter `:free` HTTP 429. No paid model. |
 | Fallback | OpenRouter `google/gemma-4-31b-it:free` only, then labeled replay or a skipped critic. |
 | Not used | Mistral direct API (402), Hugging Face Inference (no free credits), Gemini Search grounding (paid query risk), Groq `browser_search` (not guaranteed $0), OpenAI, Anthropic, purchased credits. |
 | Build-time only | Antigravity / Neon, Codex, Kiro CLI Opus 5.5, Grok 4.7. Not called when you press Run. |
-| Libraries | Next.js, React, Tailwind, Zod, Lucide, Vitest, TypeScript. |
+| Libraries | Next.js 15, React 19, React DOM, Framer Motion, Tailwind CSS v4, Zod, Lucide, TypeScript, Vitest. |
 
-Full statement: `docs/AI_DISCLOSURE.md`.
+Full statement: `docs/AI_DISCLOSURE.md`. Health JSON from the public deploy: `groqConfigured: true`, `openrouterConfigured: true`, `replayAvailable: true`.
 
 ### Architecture
 
-Excalidraw file in the repo: `docs/architecture.excalidraw`. Written companion with the failure matrix: `docs/ARCHITECTURE.md`.
+![FactSeal Architecture](architecture.svg)
 
-Intake → client PII redactor → pre-commitment lock → Groq 20B → substring verifier and unique-participant counter → Groq 120B → OpenRouter `:free` or Replay fallback → calibration and locked ruling → deterministic markdown export.
+SVG for Devpost upload: `docs/architecture.svg`. Editable drawing: `docs/architecture.excalidraw`. Written companion with the failure matrix: `docs/ARCHITECTURE.md`.
+
+Intake → PII redactor → pre-commitment lock → (Replay short-circuit, or Groq 20B) → substring verifier and unique-participant counter → Groq 120B → OpenRouter `:free` on 429/5xx → calibration and locked ruling → deterministic markdown export.
 
 ### Responsible AI
 
-Synthetic demo data. No server database. Browser-held ruling. Emails and phone numbers stripped before any model call. The public deploy does not need a key, so judges send us nothing to forward to Groq. Limits: six people is not a market, we cannot detect lying, a paraphrase fails the citation check on purpose, one speaker cannot count as many. Quota failures are labeled. Full write-up: `docs/RESPONSIBLE_AI.md`.
+Synthetic demo data. No server database. The browser keeps the session in `localStorage` under `factseal:session:v1` until Reset. Emails, URLs, IBANs, Luhn card numbers, and phone numbers are stripped before any model call. Judges who stay on Replay send nothing to Groq. Live on the public URL uses the project’s free keys, so real interviews do not belong there. Limits: six people is not a market, we cannot detect lying, a paraphrase fails the citation check on purpose, one speaker cannot count as many. Quota failures are labeled. Full write-up: `docs/RESPONSIBLE_AI.md`.
 
 ### Demo video
 
 [INSERT YOUTUBE OR VIMEO URL]
 
-The video shows the lock, a red dropped quote, the compliment and duplicate-speaker reveal, a disabled export, the falsification sentence, the unlock, and the $0 frugality line. Script: `docs/DEMO_VIDEO_SCRIPT.md`.
+The video shows the lock, a red dropped quote, the compliment and duplicate-speaker reveal (`P1 ×2`), a sealed export, the falsification sentence, the unlock, and the $0.00 Replay line. Script: `docs/DEMO_VIDEO_SCRIPT.md` (2:50).
 
 ### Built with
 
-Next.js, React, TypeScript, Tailwind CSS, Zod, Vitest, Groq free tier, OpenRouter free models, Vercel Hobby.
+Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Zod, Vitest, Groq free tier, OpenRouter free models, Vercel Hobby.
 
 ### Links
 
@@ -126,14 +128,14 @@ Official cutoff we treat as hard: **18 December 2026, 17:00 Europe/Paris**. The 
 
 | # | Devpost requirement | Ready when |
 | ---: | :--- | :--- |
-| 1 | English project page | This file, placeholders replaced |
+| 1 | English project page | This file. Only the video URL is still open. |
 | 2 | Public video ≤ 3 minutes, checkpoint visible | URL above, script followed |
-| 3 | Judges can test at no cost | Vercel Replay link, empty keys |
-| 4 | Public repo, install steps, no keys | GitHub URL, `README.md` |
-| 5 | Architecture diagram | `docs/architecture.excalidraw` |
-| 6 | AI disclosure, runtime and build-time, plan, calls | `docs/AI_DISCLOSURE.md` and the short table |
-| 7 | Time-saved report | Placeholder replaced with the CSV, or explicitly “not yet measured” — never a fake minute |
+| 3 | Judges can test at no cost | https://factseal.vercel.app/ — Replay by default; Live is free-tier at $0.00 |
+| 4 | Public repo, install steps, no secrets in git | GitHub URL, `README.md` |
+| 5 | Architecture diagram | `docs/architecture.svg` (and `docs/architecture.excalidraw`) |
+| 6 | AI disclosure, runtime and build-time, plan, calls, measured tokens | `docs/AI_DISCLOSURE.md` and the short table (4,382 tokens on the 18 Dec live run) |
+| 7 | Time-saved report | `docs/TIME_SAVED_REPORT.md` pasted above. Estimate, labeled. CSV unfilled. |
 | 8 | Human judgment section | `docs/HUMAN_JUDGMENT.md` summarized above |
 | 9 | Responsible AI | `docs/RESPONSIBLE_AI.md` summarized above |
 
-Team of 2–4 enrolled students, each 18 or older, new work in the submission window. One prize per team. The judgment design is how we argue the Critical Thinking by Design award; the timed protocol and the free replay are how we argue the rest of the rubric. Proof of enrollment is required only if we win, and it is not stored in this repo.
+Team of 2–4 enrolled students, each 18 or older, new work in the submission window. One prize per team. The judgment design is how we argue the Critical Thinking by Design award; the free replay and the labeled estimate are how we argue the rest of the rubric. Proof of enrollment is required only if we win, and it is not stored in this repo.

@@ -110,6 +110,8 @@ describe("decision export", () => {
     expect(canUnlockExport(analysis, {})).toMatchObject({ unlocked: false });
     expect(canUnlockExport(analysis, { ...ruling, challengedAssumptionIds: ["old-run"] }).unlocked).toBe(false);
     expect(canUnlockExport(analysis, { ...ruling, founderName: "  " }).unlocked).toBe(false);
+    expect(canUnlockExport(analysis, { ...ruling, falsificationCondition: " \n " }).unlocked).toBe(false);
+    expect(canUnlockExport(analysis, { ...ruling, decision: "invalid" as FounderRuling["decision"] }).unlocked).toBe(false);
     expect(canUnlockExport(analysis, { ...ruling, rationale: " " }).unlocked).toBe(false);
     const noOverride = { ...ruling, overrideJustification: "" };
     expect(canUnlockExport(analysis, noOverride).unlocked).toBe(false);

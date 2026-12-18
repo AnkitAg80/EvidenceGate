@@ -34,12 +34,34 @@ export function TraceDrawer({
   modeLocked: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const panel = panelRef.current;
+      // Only visible focusables count: the mobile-only Run mode control is display:none on desktop.
+      const items = Array.from(
+        panel.querySelectorAll<HTMLElement>("button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex=\"-1\"])"),
+      ).filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!active || !panel.contains(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -50,6 +72,7 @@ export function TraceDrawer({
       document.body.style.overflow = prev;
       window.clearTimeout(t);
       setConfirmReset(false);
+      opener?.focus?.();
     };
   }, [open, onClose]);
 
@@ -69,6 +92,7 @@ export function TraceDrawer({
             aria-hidden="true"
           />
           <motion.aside
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="trace-title"
@@ -79,9 +103,9 @@ export function TraceDrawer({
           >
             <div className="flex items-start justify-between border-b-2 border-ink px-6 py-5">
               <div>
-                <Meta>Case log</Meta>
+                <Meta>Run log</Meta>
                 <h2 id="trace-title" className="font-display mt-1 text-[38px] uppercase leading-[0.85]">
-                  Trace & AI disclosure
+                  AI trace
                 </h2>
               </div>
               <button
@@ -176,6 +200,8 @@ export function TraceDrawer({
                     {analysis.piiRedactionSummary.redactedCount} item(s) redacted before any model call
                     {analysis.piiRedactionSummary.categories.length ? ` (${analysis.piiRedactionSummary.categories.join(", ")})` : ""}. The session stays in this
                     browser&apos;s local storage.
+                    {analysis.isRecordedReplay &&
+                      " This is a recorded replay: no interview text was sent to any external model. Your edits, overrides and ruling stay in this browser’s local storage."}
                   </p>
                   {analysis.warnings.length > 0 && (
                     <ul className="mt-4 grid gap-2">
@@ -203,7 +229,8 @@ export function TraceDrawer({
                   <span className="font-mono text-[12px] text-ink">{health?.models?.fallback ?? "google/gemma-4-31b-it:free"}</span>.
                 </li>
                 <li>
-                  Free keys here: Groq {keys?.groqConfigured ? "configured" : "not configured"}, OpenRouter {keys?.openrouterConfigured ? "configured" : "not configured"}. Without keys,
+                  Free keys here: Groq {health === null ? "checking…" : keys?.groqConfigured ? "configured" : "not configured"}, OpenRouter{" "}
+                  {health === null ? "checking…" : keys?.openrouterConfigured ? "configured" : "not configured"}. Without keys,
                   sample packs run as clearly labelled replays.
                 </li>
                 <li>Quote verification, voice counting, calibration and the export seal are deterministic code, not model output.</li>

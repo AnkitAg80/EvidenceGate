@@ -135,8 +135,26 @@ export function EvidenceStage({
     }
   };
 
+  const usage = analysis.usage;
+  const tokens = usage.totalInputTokens + usage.totalOutputTokens;
+
   return (
     <div className="grid gap-6">
+      {analysis.isRecordedReplay ? (
+        <div role="note" className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-ink bg-yolk px-4 py-2.5 text-ink">
+          <span className="font-mono text-[11.5px] font-bold uppercase tracking-[0.08em]">{usage.totalLlmCalls > 0
+              ? `Recorded fixture replay · ${usage.totalLlmCalls} attempted live ${usage.totalLlmCalls === 1 ? "call" : "calls"} · $0.00`
+              : "Recorded fixture replay · 0 model calls · $0.00"}</span>
+          <span className="text-[13px]">Bundled sample output, not a live AI run. Quote verification still runs live in code.</span>
+        </div>
+      ) : (
+        <div role="note" className="flex">
+          <span className="border border-ink bg-teal-ink px-2.5 py-1 font-mono text-[11.5px] font-bold uppercase tracking-[0.08em] text-sheet tnum">
+            Live · {usage.totalLlmCalls} {usage.totalLlmCalls === 1 ? "call" : "calls"} · {tokens.toLocaleString()} tok · $0.00
+          </span>
+        </div>
+      )}
+
       <Instruments analysis={analysis} gradeOf={gradeOf} filter={filter} onFilter={pick} />
 
       {analysis.droppedQuotes.length > 0 && filter.kind !== "dropped" && (
@@ -493,10 +511,18 @@ function LedgerRow({
       <span className={cn("border-r border-rule pt-4 text-center font-mono text-[12px] font-semibold tnum", hard ? "text-teal-ink" : "text-graphite")}>
         {String(number).padStart(2, "0")}
       </span>
-      <div>
+      <div className="min-w-0">
         <button type="button" onClick={onSelect} aria-pressed={active} className="block w-full px-4 pt-4 pb-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vermilion">
-          <p className={cn("text-[14.5px] leading-relaxed", hard ? "font-medium text-ink" : "text-ink-soft")}>“{quote.quote}”</p>
+          <p className={cn("break-words text-[14.5px] leading-relaxed [overflow-wrap:anywhere]", hard ? "font-medium text-ink" : "text-ink-soft")}>“{quote.quote}”</p>
         </button>
+        {quote.reason && (
+          <p className="break-words px-4 pb-2 text-[13px] leading-snug text-graphite [overflow-wrap:anywhere]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
+              {override ? `Model reason (${GRADE_META[quote.grade].label.toLowerCase()}):` : `Why ${GRADE_META[quote.grade].label.toLowerCase()}:`}
+            </span>{" "}
+            {quote.reason}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
           <GradeTag grade={grade} edited={Boolean(override)} />
           <span

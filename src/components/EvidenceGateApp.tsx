@@ -21,6 +21,7 @@ import { PredictStage } from "./PredictStage";
 import { RulingStage } from "./RulingStage";
 import { playLock } from "./sound";
 import { Spine } from "./Spine";
+import { TraceDrawer } from "./TraceDrawer";
 import { FeedbackLayer, notify } from "./feedback";
 import { Button, MaskRise, PREDICTION_LABEL, SIGNAL_META } from "./ui";
 
@@ -77,6 +78,18 @@ export function EvidenceGateApp() {
   const initial = defaultPack();
   const [hydrated, setHydrated] = useState(false);
   const [health, setHealth] = useState<HealthInfo | null>(null);
+  const [traceOpen, setTraceOpen] = useState(false);
+  // Live mirror of traceOpen so the delayed title-focus callback never steals focus from the open drawer.
+  const traceOpenRef = useRef(false);
+  useEffect(() => {
+    traceOpenRef.current = traceOpen;
+  }, [traceOpen]);
+  const closeTrace = useCallback(() => setTraceOpen(false), []);
+  // One handler for every Replay/Live switch (desktop Spine, Step 01, mobile AI trace drawer) so feedback is identical.
+  const handleModeChange = useCallback((m: RunMode) => {
+    setMode(m);
+    notify(m === "live" ? "Run mode: live, using free-tier models" : "Run mode: replay, using bundled recorded runs", { where: "Run mode" });
+  }, []);
   const [stage, setStage] = useState<StageId>("predict");
   const [direction, setDirection] = useState(1);
 
@@ -108,6 +121,9 @@ export function EvidenceGateApp() {
   const [ruledAt, setRuledAt] = useState<string | null>(null);
 
   const timerRef = useRef<number | null>(null);
+  // In-flight audit control: Reset / Start new run / unmount abort the request and invalidate its sequence number.
+  const runAbortRef = useRef<AbortController | null>(null);
+  const runSeqRef = useRef(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstStage = useRef(true);
 
@@ -117,7 +133,10 @@ export function EvidenceGateApp() {
       firstStage.current = false;
       return;
     }
-    const t = window.setTimeout(() => titleRef.current?.focus({ preventScroll: true }), 360);
+    const t = window.setTimeout(() => {
+      if (traceOpenRef.current) return;
+      titleRef.current?.focus({ preventScroll: true });
+    }, 360);
     return () => window.clearTimeout(t);
   }, [stage]);
 
@@ -190,10 +209,23 @@ export function EvidenceGateApp() {
 
   useEffect(
     () => () => {
+      runSeqRef.current += 1;
+      runAbortRef.current?.abort();
+      runAbortRef.current = null;
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
+      timerRef.current = null;
     },
     [],
   );
+
+  const cancelInFlightRun = () => {
+    runSeqRef.current += 1;
+    runAbortRef.current?.abort();
+    runAbortRef.current = null;
+    if (timerRef.current !== null) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+    setIsLoading(false);
+  };
 
   // ------------------------------------------------------------ navigation
   const goTo = useCallback(
@@ -245,6 +277,10 @@ export function EvidenceGateApp() {
       setErrorMessage("Add at least one interview excerpt with text and a speaker ID.");
       return;
     }
+    runAbortRef.current?.abort();
+    const controller = new AbortController();
+    runAbortRef.current = controller;
+    const seq = ++runSeqRef.current;
     setErrorMessage(null);
     setIsLoading(true);
     setPipelineStep(0);
@@ -272,14 +308,21 @@ export function EvidenceGateApp() {
     };
 
     try {
-      const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
       const data = (await res.json()) as AnalyzeResponse & { error?: string };
+      if (seq !== runSeqRef.current) return;
       if (!res.ok) throw new Error(data.error || `Analysis failed (HTTP ${res.status}).`);
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
       timerRef.current = null;
       setPipelineStep(4);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       await new Promise((r) => window.setTimeout(r, reduce ? 0 : 380));
+      if (seq !== runSeqRef.current) return;
       clearRuling();
       setAnalysis(data);
       setActiveQuoteId(data.verifiedQuotes[0]?.id ?? null);
@@ -291,17 +334,24 @@ export function EvidenceGateApp() {
         where: "02 / Evidence",
       });
     } catch (err) {
+      // A cancelled or superseded run is not a failure: no banner, no toast.
+      if (seq !== runSeqRef.current || (err instanceof DOMException && err.name === "AbortError")) return;
       const message = err instanceof Error ? err.message : "Unexpected error while running the audit.";
       setErrorMessage(message);
       notify(`Audit failed: ${message}`, { tone: "alert", target: "belief-plate", where: "Pre-commitment" });
     } finally {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-      timerRef.current = null;
-      setIsLoading(false);
+      // Only the current run owns the shared timer and loading flag.
+      if (seq === runSeqRef.current) {
+        if (timerRef.current !== null) window.clearInterval(timerRef.current);
+        timerRef.current = null;
+        if (runAbortRef.current === controller) runAbortRef.current = null;
+        setIsLoading(false);
+      }
     }
   };
 
   const startNewRun = () => {
+    cancelInFlightRun();
     setAnalysis(null);
     clearRuling();
     setErrorMessage(null);
@@ -311,6 +361,7 @@ export function EvidenceGateApp() {
   };
 
   const resetSession = () => {
+    cancelInFlightRun();
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -371,10 +422,7 @@ export function EvidenceGateApp() {
           done={done}
           onNavigate={goTo}
           mode={mode}
-          onModeChange={(m) => {
-            setMode(m);
-            notify(m === "live" ? "Run mode: live, using free-tier models" : "Run mode: replay, using bundled recorded runs", { where: "Run mode" });
-          }}
+          onModeChange={handleModeChange}
           modeLocked={Boolean(analysis) || isLoading}
           health={health}
           soundEnabled={soundEnabled}
@@ -382,6 +430,7 @@ export function EvidenceGateApp() {
             setSoundEnabled((s) => !s);
             notify(soundEnabled ? "Sound and haptics off" : "Sound and haptics on", { where: "Spine" });
           }}
+          onOpenTrace={() => setTraceOpen(true)}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -442,10 +491,7 @@ export function EvidenceGateApp() {
                     simulateHallucination={simulateHallucination}
                     onSimulateHallucinationChange={setSimulateHallucination}
                     mode={mode}
-                    onModeChange={(m) => {
-                      setMode(m);
-                      notify(m === "live" ? "Run mode: live, using free-tier models" : "Run mode: replay, using bundled recorded runs", { where: "Run mode" });
-                    }}
+                    onModeChange={handleModeChange}
                     onRestoreSample={() => selectPack(FIXTURE_PACKS[0])}
                     analysis={analysis}
                     isLoading={isLoading}
@@ -534,6 +580,16 @@ export function EvidenceGateApp() {
         </div>
 
         <FeedbackLayer hapticsEnabled={soundEnabled} />
+        <TraceDrawer
+          open={traceOpen}
+          onClose={closeTrace}
+          analysis={analysis}
+          health={health}
+          onReset={resetSession}
+          mode={mode}
+          onModeChange={handleModeChange}
+          modeLocked={Boolean(analysis) || isLoading}
+        />
       </div>
     </MotionConfig>
   );

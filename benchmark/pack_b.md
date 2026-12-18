@@ -17,7 +17,7 @@ Target segment: Founders and operations leads at 5-20 person marketing agencies
 4. End with one decision: **Test Next**, **Proceed with Rationale** or **Park**, plus one sentence that would change your mind.
 
 **Manual arm:** use only this document, a text editor or spreadsheet, and a timer. No AI tools.
-**Tool arm:** paste each excerpt (and its participant ID) into Evidence Gate in Live mode, complete the checkpoint, and copy the exported brief into the template.
+**Tool arm:** paste each excerpt (and its participant ID) into FactSeal in Live mode, complete the checkpoint, and copy the exported brief into the template.
 
 ## Interview excerpts
 

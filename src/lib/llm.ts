@@ -215,7 +215,7 @@ async function runStage<T>(
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model, messages, stream: false,
-          max_completion_tokens: stage === "extractor" ? 2_000 : 1_400,
+          max_completion_tokens: stage === "extractor" ? 2_600 : 1_800,
           ...(fallback
             ? { response_format: { type: "json_object" } }
             : { response_format: strictFormat(stage, format), reasoning_effort: "low" }),
@@ -356,6 +356,9 @@ async function loadReplay(request: AnalyzeRequest, usage: CallTotals): Promise<A
     trace: [{
       ...step("extract_and_grade", "Loaded recorded fixture", Date.now()),
       status: "fallback", provider: "fixture-replay", modelId: "",
+      ...(usage.totalLlmCalls > 0 ? {
+        note: `${usage.totalLlmCalls} live free-tier extraction attempt${usage.totalLlmCalls === 1 ? "" : "s"} failed to return usable evidence. Loaded recorded replay.`,
+      } : {}),
     }],
     usage,
     warnings: ["Recorded fixture replay uses the bundled hypothesis and excerpts.", ...recorded.warnings],

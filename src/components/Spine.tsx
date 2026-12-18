@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Lock, Volume2, VolumeX } from "lucide-react";
+import { Lock, ScrollText, Volume2, VolumeX } from "lucide-react";
 import type { RunMode } from "@/lib/types";
 import { STAGES, type HealthInfo, type StageId } from "./app-types";
 import { cn, SPRING } from "./ui";
@@ -18,6 +18,7 @@ export interface SpineProps {
   health: HealthInfo | null;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  onOpenTrace: () => void;
 }
 
 function Mark() {
@@ -31,7 +32,7 @@ function Mark() {
 
 /** Left editorial spine on desktop, compact ink strip on mobile. */
 export function Spine(props: SpineProps) {
-  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound } = props;
+  const { stage, hasAnalysis, captions, done, onNavigate, mode, onModeChange, modeLocked, health, soundEnabled, onToggleSound, onOpenTrace } = props;
   const liveReady = Boolean(health?.runtimeProviders?.groqConfigured || health?.runtimeProviders?.openrouterConfigured);
 
   return (
@@ -130,12 +131,19 @@ export function Spine(props: SpineProps) {
               {soundEnabled ? <Volume2 className="h-4 w-4" strokeWidth={1.6} /> : <VolumeX className="h-4 w-4" strokeWidth={1.6} />}
             </button>
           </div>
+          <button
+            type="button"
+            onClick={onOpenTrace}
+            className="flex h-9 items-center justify-center gap-2 border border-paper/30 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-paper/80 transition-colors hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yolk"
+          >
+            <ScrollText className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" /> AI trace
+          </button>
         </div>
       </aside>
 
       {/* ------------------------------------------------ mobile strip */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 bg-ink px-3 text-paper lg:hidden">
-        <button type="button" onClick={() => onNavigate("predict")} aria-label="Evidence Gate, go to Predict" className="flex items-center gap-2">
+        <button type="button" onClick={() => onNavigate("predict")} aria-label="FactSeal, go to Predict" className="flex h-11 items-center gap-2">
           <span className="scale-75">
             <Mark />
           </span>
@@ -165,25 +173,16 @@ export function Spine(props: SpineProps) {
           })}
         </ol>
         <div className="flex items-center gap-1.5">
-          <div role="radiogroup" aria-label="Run mode" className="flex border border-paper/30">
-            {(["replay", "live"] as RunMode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={m === mode}
-                disabled={modeLocked}
-                onClick={() => onModeChange(m)}
-                className={cn(
-                  "h-7 px-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] disabled:cursor-not-allowed",
-                  m === mode ? "bg-paper text-ink" : "text-paper/65",
-                )}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-          <button type="button" onClick={onToggleSound} aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"} className="grid h-9 w-9 place-items-center">
+          <button
+            type="button"
+            onClick={onOpenTrace}
+            aria-label={`Run mode ${mode}. Open AI trace: run log, models, tokens, cost, and mode switch`}
+            className="flex h-11 items-center gap-1.5 border border-paper/30 px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-paper/85"
+          >
+            <ScrollText className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+            {mode}
+          </button>
+          <button type="button" onClick={onToggleSound} aria-label={soundEnabled ? "Turn off sound and haptics" : "Turn on sound and haptics"} className="grid h-11 w-11 place-items-center">
             {soundEnabled ? <Volume2 className="h-4 w-4" strokeWidth={1.6} /> : <VolumeX className="h-4 w-4" strokeWidth={1.6} />}
           </button>
         </div>

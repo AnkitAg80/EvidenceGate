@@ -1,6 +1,6 @@
-# Time-Saved Protocol: Evidence Gate (crossed, blind-scored)
+# Time-Saved Protocol: FactSeal (crossed, blind-scored)
 
-**Question:** How long does a founder take to turn 6 customer-discovery excerpts into an evidence-based decision, with and without Evidence Gate, and is the tool-assisted decision at least as good?
+**Question:** How long does a founder take to turn 6 customer-discovery excerpts into an evidence-based decision, with and without FactSeal, and is the tool-assisted decision at least as good?
 
 We measure **time** and **quality** together. A faster run that misses the planted traps counts as a failure, not a time saving.
 
@@ -45,7 +45,7 @@ Assign testers to groups alternately in sign-up order. With 4 testers, use only 
 6. **Collection:** the coordinator saves each answer as `raw/<tester>_<pack>.txt`, then copies it to `blind/<random6>.txt` with the `Arm` line and any tool branding removed. The tool's exported brief keeps its content but loses its header and footer. The coordinator keeps a private mapping file.
 
 **Manual arm rules:** text editor or spreadsheet, the pack file and Ctrl+F. No AI assistants of any kind.
-**Tool arm rules:** Evidence Gate only, in Live mode on the free tier. If a 429 forces the fallback or a skipped devil's advocate, keep going and note it in `notes`.
+**Tool arm rules:** FactSeal only, in Live mode on the free tier. If a 429 forces the fallback or a skipped devil's advocate, keep going and note it in `notes`.
 
 ## Scoring (blind scorer)
 

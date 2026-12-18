@@ -59,6 +59,7 @@ describe("free model routing", () => {
     expect(() => assertFreeOpenRouterModel(models.fallback)).not.toThrow();
     expect(() => assertFreeOpenRouterModel("google/gemma-4-31b-it")).toThrow(/:free/);
     expect(() => assertFreeOpenRouterModel("other/provider:free")).toThrow(/:free/);
+    expect(() => assertFreeOpenRouterModel(`${models.fallback} `)).toThrow(/:free/);
   });
 
   it("sends redacted text to strict extraction and only verified spans plus the hypothesis to the critic", async () => {
@@ -68,9 +69,16 @@ describe("free model routing", () => {
     const extractor = JSON.parse(String(providerFetch.mock.calls[0][1]?.body));
     const critic = JSON.parse(String(providerFetch.mock.calls[1][1]?.body));
     expect(extractor).toMatchObject({ model: models.extractor, response_format: { type: "json_schema", json_schema: { strict: true } } });
+    expect(extractor.max_completion_tokens).toBe(2600);
+    for (const [, options] of providerFetch.mock.calls) {
+      expect(options?.redirect).toBe("error");
+      expect(options?.signal).toBeInstanceOf(AbortSignal);
+      expect(JSON.parse(String(options?.body))).not.toHaveProperty("tools");
+    }
     expect(extractor.messages[1].content).toContain("[EMAIL]");
     expect(extractor.messages[1].content).not.toContain("alice@example.com");
     expect(critic.model).toBe(models.critic);
+    expect(critic.max_completion_tokens).toBe(1800);
     expect(JSON.parse(critic.messages[1].content)).toEqual({
       hypothesis: request().hypothesis,
       quotes: [{ id: "Q1", quote: "We export a spreadsheet on Fridays." }],
@@ -79,6 +87,15 @@ describe("free model routing", () => {
     expect(result.contradictions).toEqual([]);
     expect(result.devilsAdvocate.challengedAssumptions).toEqual([{ ...critique.challengedAssumptions[0], citedQuoteIds: ["Q1"] }]);
     expect(result.usage).toEqual({ totalLlmCalls: 2, totalInputTokens: 200, totalOutputTokens: 80, estimatedCostUsd: 0 });
+  });
+
+  it("redacts all founder input fields before inference", async () => {
+    providerFetch.mockResolvedValueOnce(completion(extracted)).mockResolvedValueOnce(completion(critique));
+    const input = { ...request(), hypothesis: "Contact h@example.com", targetSegment: "Visit https://example.com", whatWouldProveMeWrong: "Call 555-123-4567" };
+    const result = await analyzeEvidence(input);
+    const sent = JSON.parse(JSON.parse(String(providerFetch.mock.calls[0][1]?.body)).messages[1].content);
+    expect(sent).toMatchObject({ hypothesis: "Contact [EMAIL]", targetSegment: "Visit [URL]", whatWouldProveMeWrong: "Call [PHONE]" });
+    expect(result.piiRedactionSummary.redactedCount).toBe(4);
   });
 
   it("bounds long UTF-8 requests and passes only the pinned free model to OpenRouter after a 429", async () => {
@@ -100,7 +117,8 @@ describe("free model routing", () => {
 describe("replay and degraded operation", () => {
   it.each(["clinic-auto-reports", "freelance-tax-copilot", "dev-pr-reviewer"])("reads bundled %s replay without inference", async (fixtureId) => {
     const result = await analyzeEvidence({ ...request(fixtureId), mode: "replay", simulateHallucination: true });
-    expect(result).toMatchObject({ mode: "replay", isRecordedReplay: true, usage: { totalLlmCalls: 0 }, calibration: { lockedConfidence: 77 } });
+    expect(result).toMatchObject({ mode: "replay", isRecordedReplay: true, usage: { totalLlmCalls: 0, totalInputTokens: 0, totalOutputTokens: 0, estimatedCostUsd: 0 }, calibration: { lockedConfidence: 77 } });
+    expect(result.trace[0].note).toBeUndefined();
     expect(result.excerpts).toHaveLength(6);
     expect(result.verifiedQuotes.length).toBeGreaterThan(5);
     expect(result.droppedQuotes.some(({ id }) => id.startsWith("simulated-hallucination"))).toBe(true);
@@ -110,8 +128,8 @@ describe("replay and degraded operation", () => {
   it("uses a recorded fallback when both free extractors return 429", async () => {
     providerFetch.mockImplementation(async () => new Response(null, { status: 429 }));
     const result = await analyzeEvidence(request("clinic-auto-reports"));
-    expect(result).toMatchObject({ mode: "replay", isRecordedReplay: true, usage: { totalLlmCalls: 2 } });
-    expect(result.trace[0].provider).toBe("fixture-replay");
+    expect(result).toMatchObject({ mode: "replay", isRecordedReplay: true, usage: { totalLlmCalls: 2, estimatedCostUsd: 0 } });
+    expect(result.trace[0]).toMatchObject({ provider: "fixture-replay", status: "fallback", note: "2 live free-tier extraction attempts failed to return usable evidence. Loaded recorded replay." });
   });
 
   it("preserves live evidence and supplies a reviewable assumption when both critics return 429", async () => {

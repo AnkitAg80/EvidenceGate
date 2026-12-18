@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1560" role="img" aria-labelledby="title desc">
+  <title id="title">FactSeal Architecture</title>
+  <desc id="desc">FactSeal pipeline for HETIC 2026. Nine steps from intake through a locked human export. Replay is the default and makes zero model calls. Live uses Groq free-tier gpt-oss-20b and gpt-oss-120b, with OpenRouter gemma-4-31b-it:free only as a fallback.</desc>
+  <rect width="1100" height="1560" fill="#f5f0e1"/>
+  <rect x="0" y="0" width="1100" height="12" fill="#253122"/>
+
+  <text x="48" y="64" fill="#253122" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', serif" font-size="42"><tspan font-weight="700">FactSeal</tspan><tspan dx="12">· HETIC 2026</tspan></text>
+  <text x="48" y="98" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">Nine-step evidence pipeline · default Replay is 0 calls and $0.00 · Live is optional free-tier inference</text>
+
+  <rect x="48" y="122" width="18" height="18" fill="#ffdd00" stroke="#253122" stroke-width="2"/>
+  <text x="74" y="136" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="14">Founder</text>
+  <rect x="180" y="122" width="18" height="18" fill="#00978d" stroke="#253122" stroke-width="2"/>
+  <text x="206" y="136" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="14">Deterministic code</text>
+  <rect x="400" y="122" width="18" height="18" fill="#f15a30" stroke="#253122" stroke-width="2"/>
+  <text x="426" y="136" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="14">Free-tier model</text>
+  <rect x="596" y="122" width="18" height="18" fill="#253122" stroke="#253122" stroke-width="2"/>
+  <text x="622" y="136" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="14">Fallback path</text>
+
+  <!-- 01 -->
+  <g>
+    <rect x="48" y="168" width="1004" height="92" fill="#ffdd00" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="206" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">01</text>
+    <text x="150" y="202" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Intake</text>
+    <text x="150" y="232" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">Hypothesis, segment, and excerpts. Shipped packs have 6. Founder batch is 6–8.</text>
+  </g>
+  <!-- 02 -->
+  <g>
+    <rect x="48" y="272" width="1004" height="92" fill="#00978d" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="310" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">02</text>
+    <text x="150" y="306" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">PII redactor</text>
+    <text x="150" y="336" fill="#f5f0e1" font-family="Consolas, 'Courier New', monospace" font-size="16">redactExcerptsPII: URL, email, IBAN, Luhn card, phone. Client preview, then again on the server.</text>
+  </g>
+  <!-- 03 -->
+  <g>
+    <rect x="48" y="376" width="1004" height="92" fill="#ffdd00" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="414" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">03</text>
+    <text x="150" y="410" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Pre-commitment lock</text>
+    <text x="150" y="440" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">Survived, Inconclusive, or Invalidated, plus confidence 0–100. The board stays hidden.</text>
+  </g>
+
+  <!-- replay callout sitting under the lock, before models -->
+  <g>
+    <rect x="48" y="480" width="1004" height="108" fill="#f5f0e1" stroke="#00978d" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="72" y="516" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="24" font-weight="700">Replay short-circuit · default</text>
+    <text x="72" y="546" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">Spine opens on Replay. Steps 04 and 06 do not run. fixture-replay.json · isRecordedReplay true · $0.00</text>
+    <text x="72" y="570" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">Live is a toggle. factseal.vercel.app has groqConfigured and openrouterConfigured both true.</text>
+  </g>
+
+  <!-- 04 -->
+  <g>
+    <rect x="48" y="604" width="1004" height="92" fill="#f15a30" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="642" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">04</text>
+    <text x="150" y="638" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Call 1 · Groq Free</text>
+    <text x="150" y="668" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">openai/gpt-oss-20b · quotes, six grades, stance · input ceiling 5,500 tokens</text>
+  </g>
+  <!-- 05 -->
+  <g>
+    <rect x="48" y="708" width="1004" height="92" fill="#00978d" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="746" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">05</text>
+    <text x="150" y="742" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Substring verifier</text>
+    <text x="150" y="772" fill="#f5f0e1" font-family="Consolas, 'Courier New', monospace" font-size="16">Exact or normalized match, line, offsets. Drops fakes. Counts unique participantId.</text>
+  </g>
+  <!-- 06 -->
+  <g>
+    <rect x="48" y="812" width="1004" height="92" fill="#f15a30" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="850" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">06</text>
+    <text x="150" y="846" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Call 2 · Groq Free</text>
+    <text x="150" y="876" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="16">openai/gpt-oss-120b · devil’s advocate · verified spans only · under 4,000 input tokens</text>
+  </g>
+  <!-- 07 -->
+  <g>
+    <rect x="48" y="916" width="1004" height="92" fill="#253122" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="954" fill="#ffdd00" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">07</text>
+    <text x="150" y="950" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Fallback</text>
+    <text x="150" y="980" fill="#f5f0e1" font-family="Consolas, 'Courier New', monospace" font-size="16">On Groq failure: gemma-4-31b-it:free once. If Call 2 still fails, critic is skipped.</text>
+  </g>
+  <!-- 08 -->
+  <g>
+    <rect x="48" y="1020" width="1004" height="92" fill="#00978d" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="1058" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">08</text>
+    <text x="150" y="1054" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Calibration</text>
+    <text x="150" y="1084" fill="#f5f0e1" font-family="Consolas, 'Courier New', monospace" font-size="16">Locked prediction vs verified mix. Override needed if ratio &lt; 0.4 or &lt; 2 hard supporters.</text>
+  </g>
+  <!-- 09 -->
+  <g>
+    <rect x="48" y="1124" width="1004" height="92" fill="#00978d" stroke="#253122" stroke-width="2"/>
+    <text x="72" y="1162" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="32" font-weight="700">09</text>
+    <text x="150" y="1158" fill="#f5f0e1" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Deterministic export</text>
+    <text x="150" y="1188" fill="#f5f0e1" font-family="Consolas, 'Courier New', monospace" font-size="16">Markdown and JSON after the human gate. No third model call. estimatedCostUsd is 0.</text>
+  </g>
+
+  <rect x="48" y="1240" width="1004" height="276" fill="#f5f0e1" stroke="#253122" stroke-width="3"/>
+  <rect x="48" y="1240" width="16" height="276" fill="#f15a30"/>
+  <text x="84" y="1280" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="26" font-weight="700">Locked human checkpoint · canUnlockExport()</text>
+  <text x="84" y="1316" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="17">Select a decision. Review at least one challenged assumption from this run.</text>
+  <text x="84" y="1344" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="17">State what evidence would change your mind. Add the founder’s name.</text>
+  <text x="84" y="1372" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="17">Proceed also needs a rationale. Proceed on thin evidence also needs an override sentence.</text>
+  <text x="84" y="1412" fill="#253122" font-family="Georgia, 'Iowan Old Style', serif" font-size="20">The wax seal stays shut until the checklist is met. The model does not pick the sprint.</text>
+  <text x="84" y="1476" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="15">Models: extractor openai/gpt-oss-20b · critic openai/gpt-oss-120b · fallback google/gemma-4-31b-it:free</text>
+  <text x="84" y="1498" fill="#253122" font-family="Consolas, 'Courier New', monospace" font-size="15">Banned at runtime: paid APIs, Mistral direct, Hugging Face Inference, Gemini grounding, Groq browser_search.</text>
+</svg>
