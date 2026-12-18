@@ -9,6 +9,7 @@ The product does not email anyone, does not write the homepage, and does not spe
 **Hackathon:** [AI Agents for Founders Challenge — HETIC 2026](https://ai-agents-founders-hetic-26.devpost.com/)  
 **Hard cutoff:** 18 December 2026, 17:00 Europe/Paris (CET).  
 **Live app:** [https://factseal.vercel.app/](https://factseal.vercel.app/)  
+**Demo video:** [https://youtu.be/ueM6ehgrXrg](https://youtu.be/ueM6ehgrXrg)  
 **Repository:** [https://github.com/AnkitAg80/EvidenceGate](https://github.com/AnkitAg80/EvidenceGate)  
 **Judge demo:** open the live app. The spine defaults to **Replay** (0 calls, $0.00). No account, no card, no install. The same deploy has free-tier Groq and OpenRouter keys configured, so the **Live** toggle runs real free-tier inference, still at $0.00. Confirm with `GET /api/health` (both `runtimeProviders` booleans are `true` on the public project).
 

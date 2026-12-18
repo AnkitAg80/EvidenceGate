@@ -1,8 +1,8 @@
 # Devpost page — ready to paste
 
-Paste the sections below into the English Devpost project page. One slot stays empty on purpose:
+Paste the sections below into the English Devpost project page. All links and measurements are filled in (zero remaining placeholders):
 
-- `[INSERT YOUTUBE OR VIMEO URL]` — public, **≤ 3:00**, script in `DEMO_VIDEO_SCRIPT.md` (the spoken script is 2:50).
+- Demo video: `https://youtu.be/ueM6ehgrXrg` — public, **≤ 3:00**, Live mode run matching `docs/DEMO_VIDEO_SCRIPT.md`.
 
 Token counts below are the 18 December 2026 live measurement. The time-saved section is a separate engineering estimate. `benchmark/benchmark_results.csv` is header-only. Do not type clocked minutes into it.
 
@@ -106,9 +106,9 @@ Synthetic demo data. No server database. The browser keeps the session in `local
 
 ### Demo video
 
-[INSERT YOUTUBE OR VIMEO URL]
+https://youtu.be/ueM6ehgrXrg
 
-The video shows the lock, a red dropped quote, the compliment and duplicate-speaker reveal (`P1 ×2`), a sealed export, the falsification sentence, the unlock, and the $0.00 Replay line. Script: `docs/DEMO_VIDEO_SCRIPT.md` (2:50).
+The video shows the FactSeal introduction, pre-commitment lock, live free-tier run (`gpt-oss-20b` + `gpt-oss-120b`), a red dropped quote under **Caught**, on-row model reasoning, the compliment and duplicate-speaker reveal (`P1 ×2`, `P3 ×2`), a sealed export, the falsification sentence, the unlock, and the **$0.00** Live run trace. Script: `docs/DEMO_VIDEO_SCRIPT.md`.
 
 ### Built with
 
@@ -118,7 +118,7 @@ Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Zod, Vitest, Groq free 
 
 - Try it: https://factseal.vercel.app/
 - Source: https://github.com/AnkitAg80/EvidenceGate
-- Video: [INSERT YOUTUBE OR VIMEO URL]
+- Video: https://youtu.be/ueM6ehgrXrg
 
 ---
 
@@ -128,8 +128,8 @@ Official cutoff we treat as hard: **18 December 2026, 17:00 Europe/Paris**. The 
 
 | # | Devpost requirement | Ready when |
 | ---: | :--- | :--- |
-| 1 | English project page | This file. Only the video URL is still open. |
-| 2 | Public video ≤ 3 minutes, checkpoint visible | URL above, script followed |
+| 1 | English project page | Ready — this file, zero open placeholders |
+| 2 | Public video ≤ 3 minutes, checkpoint visible | Ready — https://youtu.be/ueM6ehgrXrg |
 | 3 | Judges can test at no cost | https://factseal.vercel.app/ — Replay by default; Live is free-tier at $0.00 |
 | 4 | Public repo, install steps, no secrets in git | GitHub URL, `README.md` |
 | 5 | Architecture diagram | `docs/architecture.svg` (and `docs/architecture.excalidraw`) |
